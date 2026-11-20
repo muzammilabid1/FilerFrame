@@ -1,0 +1,239 @@
+{
+  "name": "Document",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Display name of the document (keeps the original uploaded filename)"
+    },
+    "filename": {
+      "type": "string",
+      "description": "Original filename as uploaded by the client"
+    },
+    "demo_mode": {
+      "type": "string",
+      "enum": [
+        "firm",
+        "solo"
+      ],
+      "default": "firm",
+      "description": "Which demonstration dataset this record belongs to"
+    },
+    "client_id": {
+      "type": "string"
+    },
+    "client_name": {
+      "type": "string"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "request_id": {
+      "type": "string"
+    },
+    "checklist_label": {
+      "type": "string",
+      "description": "The requested document item this file answers"
+    },
+    "doc_type": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Requested",
+        "Received",
+        "Under Review",
+        "Accepted",
+        "Rejected",
+        "Replacement Required"
+      ],
+      "default": "Received"
+    },
+    "uploaded_by": {
+      "type": "string"
+    },
+    "file_uri": {
+      "type": "string",
+      "description": "Private storage reference"
+    },
+    "file_url": {
+      "type": "string"
+    },
+    "uploaded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "source_uploaded": {
+      "type": "boolean",
+      "default": false
+    },
+    "extraction_status": {
+      "type": "string",
+      "enum": [
+        "Not analyzed",
+        "Extracted",
+        "In review",
+        "Approved",
+        "Simulated",
+        "Failed"
+      ],
+      "default": "Not analyzed"
+    },
+    "extraction_method": {
+      "type": "string",
+      "enum": [
+        "None",
+        "Live AI",
+        "Simulated"
+      ],
+      "default": "None",
+      "description": "Live AI = the uploaded file was actually read by the model; Simulated = preconfigured sample values"
+    },
+    "extraction_model": {
+      "type": "string"
+    },
+    "extraction_error": {
+      "type": "string"
+    },
+    "extracted_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reviewed_by": {
+      "type": "string"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "accepted_by": {
+      "type": "string"
+    },
+    "accepted_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "extracted_fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string",
+            "description": "Value as extracted, never overwritten by a reviewer correction"
+          },
+          "original_value": {
+            "type": "string"
+          },
+          "corrected_value": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "High",
+              "Medium",
+              "Low"
+            ]
+          },
+          "required": {
+            "type": "boolean",
+            "default": false
+          },
+          "source_page": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Pending",
+              "Approved",
+              "Corrected",
+              "Rejected",
+              "Not Applicable"
+            ],
+            "default": "Pending"
+          },
+          "reviewed_by": {
+            "type": "string"
+          },
+          "reviewed_at": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "name",
+    "client_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

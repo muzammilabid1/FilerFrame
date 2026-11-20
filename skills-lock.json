@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "skills": {
+    "base44-cli": {
+      "source": "base44/skills",
+      "sourceType": "github",
+      "skillPath": "skills/base44-cli/SKILL.md",
+      "computedHash": "63e56c50ecffe005564a9d0fa7b640e4473a2190e0a0cd77d624a30a2e3598c0"
+    },
+    "base44-platform-backend-functions": {
+      "source": "base44/skills",
+      "sourceType": "github",
+      "skillPath": "skills/base44-platform-backend-functions/SKILL.md",
+      "computedHash": "dfd7951bec8ecb904982cb50e53698b025de5323c6692003442707747202b772"
+    },
+    "base44-platform-frontend": {
+      "source": "base44/skills",
+      "sourceType": "github",
+      "skillPath": "skills/base44-platform-frontend/SKILL.md",
+      "computedHash": "27d7a0b97767a32c5054c5a31d3276a726400258f7099a952a93d4f7279263b6"
+    },
+    "base44-platform-platform": {
+      "source": "base44/skills",
+      "sourceType": "github",
+      "skillPath": "skills/base44-platform-platform/SKILL.md",
+      "computedHash": "eed88b60acc312c44c792aa563ecdcaf61216202c26c7471f7bbce724cb196dd"
+    },
+    "base44-sdk": {
+      "source": "base44/skills",
+      "sourceType": "github",
+      "skillPath": "skills/base44-sdk/SKILL.md",
+      "computedHash": "7abf91bafa9bb98f48ae4e284b9ad143278b0d111550036aa12ea024ba19a043"
+    }
+  }
+}

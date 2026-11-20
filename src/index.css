@@ -1,0 +1,295 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 145 18% 93%;
+    --foreground: 164 19% 17%;
+    --card: 0 0% 100%;
+    --card-foreground: 164 19% 17%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 34% 15%;
+    --primary: 164 48% 28%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 150 11% 92%;
+    --secondary-foreground: 165 12% 25%;
+    --muted: 150 10% 94%;
+    --muted-foreground: 160 8% 44%;
+    --accent: 152 40% 88%;
+    --accent-foreground: 164 48% 23%;
+    --destructive: 356 70% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 150 8% 88%;
+    --input: 150 8% 82%;
+    --ring: 164 48% 28%;
+    --brand: 164 48% 34%;
+    --brand-strong: 164 52% 21%;
+    --brand-soft: 152 40% 87%;
+    --brand-foreground: 0 0% 100%;
+    --ink: 164 19% 17%;
+    --chart-1: 164 48% 34%;
+    --chart-2: 192 66% 55%;
+    --chart-3: 226 42% 63%;
+    --chart-4: 39 91% 56%;
+    --chart-5: 306 55% 42%;
+    --radius: 1rem;
+    --font-heading: "Sora", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sidebar-background: 164 50% 27%;
+    --sidebar-foreground: 145 30% 94%;
+    --sidebar-primary: 150 52% 75%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 164 48% 23%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 164 40% 40%;
+    --sidebar-ring: 150 52% 75%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-image: linear-gradient(135deg, hsl(145 18% 93%), hsl(148 21% 94%) 55%, hsl(150 17% 94%));
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading tracking-tight text-ink;
+  }
+}
+
+@layer components {
+  .surface {
+    @apply min-w-0 rounded-[1.45rem] border border-border bg-card;
+    background-image: linear-gradient(145deg, hsl(var(--card)), hsl(150 12% 99%));
+    box-shadow:
+      0 1px 3px hsl(164 19% 17% / 0.035),
+      0 16px 36px -30px hsl(164 19% 17% / 0.16);
+    transition:
+      background-image 220ms ease,
+      border-color 220ms ease,
+      box-shadow 220ms ease,
+      transform 220ms ease;
+  }
+
+  .bg-ink.text-white {
+    background-color: hsl(var(--primary));
+  }
+
+  .bg-ink.text-white:hover {
+    background-color: hsl(var(--primary) / 0.9);
+  }
+
+  .stat-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    position: absolute;
+    top: -3.25rem;
+    right: -2rem;
+    z-index: 0;
+    width: 10rem;
+    height: 10rem;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle,
+      hsl(var(--brand) / 0.11),
+      hsl(var(--brand-soft) / 0.12) 48%,
+      transparent 70%
+    );
+    content: "";
+    pointer-events: none;
+  }
+
+  .surface-hover {
+    @apply transition-all duration-300 hover:-translate-y-px;
+    background-image: linear-gradient(145deg, hsl(var(--card)), hsl(150 12% 99%));
+  }
+
+  .surface:hover {
+    border-color: hsl(var(--brand) / 0.2);
+    background-image: linear-gradient(
+      135deg,
+      hsl(var(--brand-soft) / 0.42),
+      hsl(var(--card)) 58%,
+      hsl(150 22% 97%)
+    );
+    box-shadow:
+      0 4px 10px hsl(164 19% 17% / 0.045),
+      0 18px 36px -30px hsl(var(--brand) / 0.22);
+  }
+
+  .surface-hover:hover {
+    border-color: hsl(var(--brand) / 0.28);
+    background-image: linear-gradient(
+      135deg,
+      hsl(var(--brand-soft) / 0.62),
+      hsl(var(--card)) 56%,
+      hsl(150 22% 96%)
+    );
+    box-shadow:
+      0 5px 12px hsl(164 19% 17% / 0.05),
+      0 18px 38px -30px hsl(var(--brand) / 0.24);
+  }
+
+  .gradient-hover {
+    @apply transition-all duration-300;
+  }
+
+  .gradient-hover:hover {
+    background-image: linear-gradient(
+      120deg,
+      hsl(var(--brand-soft) / 0.62),
+      hsl(var(--card)) 56%,
+      hsl(150 22% 96%)
+    );
+    border-color: hsl(var(--brand) / 0.28);
+    box-shadow: 0 5px 14px -10px hsl(var(--brand-strong) / 0.24);
+    transform: translateY(-1px);
+  }
+
+  .gradient-hover:focus-visible {
+    @apply outline-none ring-2 ring-brand/35 ring-offset-2;
+  }
+
+  .label-xs {
+    @apply text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .focus-brand {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  .surface table tbody tr {
+    transition: background-color 180ms ease;
+  }
+
+  .surface table tbody tr:hover {
+    background-image: linear-gradient(90deg, hsl(var(--brand-soft) / 0.82), hsl(150 22% 97% / 0.72));
+  }
+
+  .section-card > header {
+    min-height: 4.25rem;
+  }
+
+  .page-header-art svg {
+    display: block;
+    width: 164px;
+    height: auto;
+    filter: drop-shadow(0 12px 18px hsl(164 24% 24% / 0.12));
+  }
+
+  main .grid:has(> .stat-card) {
+    gap: 1rem;
+  }
+
+  main > div.space-y-5 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 1.75rem;
+  }
+}
+
+@layer utilities {
+  .animate-rise {
+    animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-fade {
+    animation: fade 0.4s ease-out both;
+  }
+
+  .grid-fade {
+    background-image: radial-gradient(hsl(var(--border) / 0.9) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(circle at 30% 0%, black, transparent 72%);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(150 8% 80%);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(150 10% 67%);
+  background-clip: content-box;
+}
+
+@media (max-width: 640px) {
+  .surface {
+    border-radius: 1.2rem;
+  }
+
+  .page-header {
+    margin-bottom: 2.25rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  .page-header-art svg {
+    width: 186px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

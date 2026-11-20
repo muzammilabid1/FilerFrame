@@ -1,0 +1,142 @@
+{
+  "name": "DemoClient",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Client or business name"
+    },
+    "demo_mode": {
+      "type": "string",
+      "enum": [
+        "firm",
+        "solo"
+      ],
+      "default": "firm",
+      "description": "Which demonstration dataset this record belongs to"
+    },
+    "client_type": {
+      "type": "string",
+      "enum": [
+        "Individual",
+        "Business"
+      ],
+      "default": "Individual"
+    },
+    "profession": {
+      "type": "string",
+      "description": "Profession or business type"
+    },
+    "city": {
+      "type": "string"
+    },
+    "address": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "whatsapp": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "ntn": {
+      "type": "string",
+      "description": "Fictional NTN for demo purposes"
+    },
+    "cnic": {
+      "type": "string",
+      "description": "Masked fictional CNIC"
+    },
+    "assigned_to": {
+      "type": "string",
+      "description": "Assigned demo professional"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Active",
+        "Onboarding",
+        "Archived"
+      ],
+      "default": "Active"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "date_added": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "name",
+    "client_type"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

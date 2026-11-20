@@ -1,0 +1,20 @@
+export function downloadCsv(report, type) {
+  const lines = [`${report.title} (workpaper)`];
+  report.sections.forEach((section) => {
+    lines.push("", section.heading);
+    (section.lines || []).forEach(([label, value]) => lines.push(`"${label}","${value}"`));
+    if (section.table) {
+      lines.push(section.table.headers.map((header) => `"${header}"`).join(","));
+      section.table.rows.forEach((row) =>
+        lines.push(row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")),
+      );
+    }
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${type}.csv`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

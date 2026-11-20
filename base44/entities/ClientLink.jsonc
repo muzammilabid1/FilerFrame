@@ -1,0 +1,124 @@
+{
+  "name": "ClientLink",
+  "type": "object",
+  "properties": {
+    "demo_mode": {
+      "type": "string",
+      "enum": [
+        "firm",
+        "solo"
+      ],
+      "default": "firm",
+      "description": "Which demonstration dataset this link belongs to"
+    },
+    "request_id": {
+      "type": "string",
+      "description": "The single document request this link opens"
+    },
+    "client_id": {
+      "type": "string"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "token": {
+      "type": "string",
+      "description": "Random 32-byte hex secret. Readable only to signed-in practice staff; never returned to a guest."
+    },
+    "token_hash": {
+      "type": "string",
+      "description": "SHA-256 of the token. Every guest lookup matches on this value."
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revoked": {
+      "type": "boolean",
+      "default": false
+    },
+    "revoked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "issue_count": {
+      "type": "number",
+      "default": 1,
+      "description": "How many times a link has been issued for this request"
+    },
+    "access_count": {
+      "type": "number",
+      "default": 0
+    },
+    "last_used_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "label": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "request_id",
+    "token_hash",
+    "expires_at"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

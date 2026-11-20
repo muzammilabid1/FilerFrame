@@ -1,0 +1,142 @@
+{
+  "name": "Reconciliation",
+  "type": "object",
+  "properties": {
+    "demo_mode": {
+      "type": "string",
+      "enum": [
+        "firm",
+        "solo"
+      ],
+      "default": "firm",
+      "description": "Which demonstration dataset this record belongs to"
+    },
+    "client_id": {
+      "type": "string"
+    },
+    "client_name": {
+      "type": "string"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "tax_year": {
+      "type": "string"
+    },
+    "opening_assets": {
+      "type": "number",
+      "default": 0
+    },
+    "opening_liabilities": {
+      "type": "number",
+      "default": 0
+    },
+    "closing_assets": {
+      "type": "number",
+      "default": 0
+    },
+    "closing_liabilities": {
+      "type": "number",
+      "default": 0
+    },
+    "reported_income": {
+      "type": "number",
+      "default": 0
+    },
+    "personal_expenses": {
+      "type": "number",
+      "default": 0
+    },
+    "adjustments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "explanation": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Draft",
+        "Reviewed",
+        "Explained"
+      ],
+      "default": "Draft"
+    }
+  },
+  "required": [
+    "client_id",
+    "tax_year"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

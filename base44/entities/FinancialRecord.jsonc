@@ -1,0 +1,116 @@
+{
+  "name": "FinancialRecord",
+  "type": "object",
+  "properties": {
+    "demo_mode": {
+      "type": "string",
+      "enum": [
+        "firm",
+        "solo"
+      ],
+      "default": "firm",
+      "description": "Which demonstration dataset this record belongs to"
+    },
+    "client_id": {
+      "type": "string"
+    },
+    "client_name": {
+      "type": "string"
+    },
+    "tax_year": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "Income",
+        "Asset",
+        "Liability",
+        "Tax paid",
+        "Employment",
+        "Bank account",
+        "Property"
+      ]
+    },
+    "label": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number",
+      "default": 0
+    },
+    "detail": {
+      "type": "string"
+    },
+    "confirmed": {
+      "type": "boolean",
+      "default": true
+    },
+    "source": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "client_id",
+    "tax_year",
+    "label"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

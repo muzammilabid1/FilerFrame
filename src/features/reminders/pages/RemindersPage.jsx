@@ -1,0 +1,317 @@
+"use client";
+import { buildHref } from "@/lib/navigation";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+
+import { Bell, MessageCircle, Check, Clock, X, CalendarClock, Info, CircleAlert } from "lucide-react";
+import { toast } from "sonner";
+import PageHeader from "@/components/common/PageHeader";
+import SectionCard from "@/components/common/SectionCard";
+import StatusBadge from "@/components/common/StatusBadge";
+import EmptyState from "@/components/common/EmptyState";
+import { Button } from "@/components/ui/button";
+import { db, logActivity, useCollection, useInvalidate } from "@/lib/data";
+import { usePracticeProfile } from "@/features/workspace/lib/usePracticeProfile";
+import { fmtDate, relative } from "@/lib/format";
+import { buildReminderMessage, logCommunication, openWhatsApp } from "@/features/communication/lib/messages";
+import { WHATSAPP_NUMBER_HELP } from "@/features/communication/lib/whatsapp";
+import { QUEUE_FILTERS, buildReminderQueue, matchesQueueFilter } from "@/features/reminders/lib/reminders";
+
+export default function RemindersPage() {
+  const { practiceName, lawyerName } = usePracticeProfile();
+  const invalidate = useInvalidate();
+  const { data: requests = [] } = useCollection("requests", db.requests);
+  const { data: deadlines = [] } = useCollection("deadlines", db.deadlines);
+  const { data: cases = [] } = useCollection("cases", db.cases);
+  const { data: notices = [] } = useCollection("notices", db.notices);
+  const { data: logs = [] } = useCollection(
+    "reminders",
+    db.reminderLogs,
+    {},
+    { sort: "-occurred_at", limit: 400 },
+  );
+  const { data: clients = [] } = useCollection("clients", db.clients);
+
+  const [filter, setFilter] = useState("actionable");
+  const [busyKey, setBusyKey] = useState("");
+
+  const queue = useMemo(
+    () => buildReminderQueue({ requests, deadlines, notices, cases, logs }),
+    [requests, deadlines, notices, cases, logs],
+  );
+  const visible = queue.filter((item) => matchesQueueFilter(item, filter));
+
+  const counts = {
+    overdue: queue.filter((item) => !item.complete && item.status === "Overdue").length,
+    today: queue.filter((item) => !item.complete && item.status === "Due today").length,
+    upcoming: queue.filter((item) => !item.complete && item.status === "Upcoming").length,
+    actionable: queue.filter((item) => item.eligible).length,
+  };
+
+  // Every action is recorded against the current milestone only, so the same
+  // reminder can never be queued twice for the same occurrence.
+  const record = async (item, action, note = "") => {
+    setBusyKey(item.key);
+    try {
+      await db.reminderLogs.create({
+        reminder_key: item.key,
+        occurrence: item.occurrence || "none",
+        action,
+        client_id: item.clientId,
+        client_name: item.clientName,
+        case_id: item.caseId || null,
+        request_id: item.requestId || null,
+        item_label: item.label,
+        due_date: item.dueDate || "",
+        note,
+        actor: lawyerName,
+        occurred_at: new Date().toISOString(),
+      });
+      await logActivity({
+        action: `Reminder ${action.toLowerCase()}`,
+        detail: `${item.clientName} · ${item.label}`,
+        entity_type: item.kind === "Tax case deadline" ? "case" : "request",
+        entity_id: item.kind === "Tax case deadline" ? item.caseId : item.requestId || item.key,
+        client_id: item.clientId,
+        client_name: item.clientName,
+        case_id: item.caseId || null,
+      });
+      invalidate(["reminders", "activity"]);
+    } finally {
+      setBusyKey("");
+    }
+  };
+
+  const prepareWhatsApp = async (item) => {
+    const client = clients.find((entry) => entry.id === item.clientId);
+    const message = buildReminderMessage({
+      clientName: item.clientName,
+      practiceName,
+      label: item.label,
+      caseTitle: item.caseTitle,
+      dueDate: item.dueDate,
+      days: item.days,
+    });
+    if (!openWhatsApp(client?.whatsapp || client?.phone, message)) {
+      toast.error(WHATSAPP_NUMBER_HELP);
+      return;
+    }
+    await logCommunication({
+      actor: lawyerName,
+      clientId: item.clientId,
+      clientName: item.clientName,
+      caseId: item.caseId || "",
+      messageType: "Deadline reminder",
+      message,
+      status: "WhatsApp opened",
+    });
+    await record(item, "WhatsApp opened", `Milestone: ${item.milestone}`);
+    toast.success("WhatsApp opened with a prepared reminder — nothing is sent automatically");
+  };
+
+  const dismiss = async (item) => {
+    await record(item, "Dismissed", `Dismissed at milestone: ${item.milestone}`);
+    toast.success("Reminder dismissed for this milestone");
+  };
+
+  const postpone = async (item) => {
+    await record(item, "Postponed", "Postponed by the lawyer; next milestone will queue it again");
+    toast.success("Postponed — it returns at the next milestone");
+  };
+
+  const logFollowUp = async (item) => {
+    await record(item, "Follow-up logged", "Follow-up completed outside the portal");
+    toast.success("Follow-up logged");
+  };
+
+  return (
+    <div>
+      <PageHeader
+        meta="Manual reminders"
+        title="Reminder Queue"
+        description="Client follow-ups, case due dates and notice responses in one queue. WhatsApp drafts are manual; nothing is sent automatically."
+      />
+
+      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          {
+            label: "Overdue",
+            value: counts.overdue,
+            tone: "text-rose-600",
+            icon: CircleAlert,
+          },
+          {
+            label: "Due today",
+            value: counts.today,
+            tone: "text-amber-600",
+            icon: Clock,
+          },
+          {
+            label: "Upcoming (7 days)",
+            value: counts.upcoming,
+            tone: "text-sky-600",
+            icon: CalendarClock,
+          },
+          {
+            label: "Action needed",
+            value: counts.actionable,
+            tone: "text-brand-strong",
+            icon: Bell,
+          },
+        ].map((tile) => {
+          const Icon = tile.icon;
+          return (
+            <div key={tile.label} className="surface flex items-center gap-3 px-4 py-3">
+              <span className={`grid h-9 w-9 place-items-center rounded-xl bg-slate-50 ${tile.tone}`}>
+                <Icon className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="num text-[20px] font-semibold leading-none text-ink">{tile.value}</p>
+                <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
+                  {tile.label}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mb-4 flex flex-wrap gap-1.5">
+        {QUEUE_FILTERS.map((option) => (
+          <button
+            key={option.id}
+            onClick={() => setFilter(option.id)}
+            className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors ${
+              filter === option.id
+                ? "bg-ink text-white"
+                : "border border-border bg-white text-slate-600 hover:border-brand/40 hover:text-brand-strong"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
+      <SectionCard
+        title="Queue"
+        subtitle={`${visible.length} item${visible.length === 1 ? "" : "s"} · rules only, no automatic sending`}
+        bodyClassName="p-0"
+      >
+        {visible.length ? (
+          <ul className="divide-y divide-border">
+            {visible.map((item) => (
+              <li key={item.key} className="px-4 py-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-[13px] font-semibold text-ink">{item.clientName}</p>
+                      <StatusBadge status={item.status} />
+                      <span className="text-[10.5px] uppercase tracking-[0.08em] text-muted-foreground">
+                        {item.kind}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[12.5px] text-slate-700">{item.label}</p>
+                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                      <span>Due {item.dueDate ? fmtDate(item.dueDate) : "not set"}</span>
+                      <span className={item.status === "Overdue" ? "font-medium text-rose-600" : ""}>
+                        {item.daysLabel}
+                      </span>
+                      <span>Milestone: {item.milestone}</span>
+                      {item.caseTitle && <span>· {item.caseTitle}</span>}
+                      {item.lastFollowUp && (
+                        <span className="text-slate-500">
+                          Last {item.lastFollowUpAction.toLowerCase()} {relative(item.lastFollowUp)}
+                        </span>
+                      )}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {item.kind === "Tax case deadline" && item.caseId && (
+                      <Button asChild size="sm" variant="ghost" className="h-8 text-[12px]">
+                        <Link href={buildHref("/cases/$caseId", { caseId: item.caseId })}>Open case</Link>
+                      </Button>
+                    )}
+                    {item.requestId && (
+                      <Button asChild size="sm" variant="ghost" className="h-8 text-[12px]">
+                        <Link
+                          href={buildHref("/requests/$requestId", {
+                            requestId: item.requestId,
+                          })}
+                        >
+                          Open request
+                        </Link>
+                      </Button>
+                    )}
+                    {!item.complete && (
+                      <>
+                        {item.kind !== "Tax case deadline" && (
+                          <Button
+                            size="sm"
+                            onClick={() => prepareWhatsApp(item)}
+                            disabled={busyKey === item.key}
+                            className="h-8 gap-1.5 bg-brand text-[12px] text-white hover:bg-brand-strong"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" /> WhatsApp reminder
+                          </Button>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => logFollowUp(item)}
+                          disabled={busyKey === item.key}
+                          className="h-8 gap-1.5 text-[12px]"
+                        >
+                          <Check className="h-3.5 w-3.5" /> Log follow-up
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => postpone(item)}
+                          disabled={busyKey === item.key}
+                          className="h-8 gap-1.5 text-[12px]"
+                          title="Hide until the next milestone"
+                        >
+                          <Clock className="h-3.5 w-3.5" /> Postpone
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => dismiss(item)}
+                          disabled={busyKey === item.key}
+                          className="h-8 gap-1.5 text-[12px] text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          <X className="h-3.5 w-3.5" /> Dismiss
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="p-4">
+            <EmptyState
+              icon={Bell}
+              title="Nothing in this view"
+              description="No requirement matches this filter. Items arrive here as document requests and client deadlines approach."
+            />
+          </div>
+        )}
+      </SectionCard>
+
+      <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-border bg-white px-3.5 py-3">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+        <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+          <span className="font-medium text-ink">How this works.</span> Eligibility is calculated from the
+          saved records themselves: a required item is chased at 7 days, 3 days, 1 day, on the due date and
+          once overdue, and it leaves the queue the moment it is received. Internal employee tasks are never
+          chased here, and no delivery status is claimed — every entry is a prepared WhatsApp draft or a
+          manually logged follow-up. Automatic sending would need a scheduler and the WhatsApp Business API,
+          which this prototype does not use.
+        </p>
+      </div>
+    </div>
+  );
+}
