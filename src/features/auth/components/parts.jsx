@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GoogleIcon } from "@/features/auth/components/GoogleIcon";
-import { loginWithGoogle } from "@/features/auth/lib/auth-mfa";
+import { loginWithGoogle } from "@/features/auth/lib/social-login";
 import { returnToSearch } from "@/features/auth/lib/return-to";
 
 // Small pieces the auth pages share.

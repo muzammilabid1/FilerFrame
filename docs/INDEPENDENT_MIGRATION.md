@@ -21,27 +21,26 @@ Migration from Base44 to a self-hosted Next.js and PostgreSQL application is in 
 
 The app is initially for solo lawyers: signup has no Firm/Solo selector, and Settings has no practice-type conversion. Research/Feedback was removed. The task page has a mobile-friendly board/list and client forms do not assign mock professionals.
 
-## Still connected to Base44 or incomplete
+## Remaining integration work
 
-- MFA, OAuth consent and some alternate sign-in flows still call Base44. Gmail SMTP credentials are not configured, so live email delivery is not verified.
+- The Next.js runtime no longer calls Base44 services and the `@base44/sdk` dependency has been removed. Optional Google sign-in uses Auth.js. MFA and MCP consent are not implemented locally. Gmail SMTP credentials are not configured, so live email delivery is not verified.
 - Registration, portal verification and password reset email require server-only Gmail SMTP credentials and a sender matching that account. Live email delivery has not been tested.
 - Private storage currently uses the configured local filesystem. Multi-instance/cloud object storage and backup/retention policy are not implemented.
-- The Base44 SDK package and public configuration remain for the auth flows above.
 - `GROQ_API_KEY` and an available Groq model are needed for live AI extraction. The owner previously reported one successful extraction; repeatability, free-tier limits and extraction quality have not been systematically verified.
 - Existing UI pages have not all been exercised against the new database API. Data import, foreign-key behavior and authorization have not been checked against a live PostgreSQL instance.
 - The importer does not move file binaries. Base44 file references remain metadata until those files are downloaded and copied to the new private storage.
 - Workspace members can access records in their workspace; per-client assignment permissions and finer-grained sharing rules are not implemented.
-- eo Base44 export is available yet. The importer is built and dry-run-first, but it has not imported records.
+- No Base44 export is available yet. The importer is built and dry-run-first, but it has not imported records.
 
 ## Solo-only schema cleanup — 23 November 2026
 
-The active schema is solo-only: demo-mode columns, the unused `DemoProfessional` table, and unused professional-assignment columns were removed through additive migrations. Migration `0011` renames `DemoClient` to `Client`; existing client IDs and records are preserved. The importer remains compatible with Base44's legacy `DemoClient.json` export name. User-facing demo disclaimers and hard-coded sample lawyer names were replaced with workspace/user-aware behavior. Historical Base44 schemas/functions and older SQL migrations still contain legacy names for import or reference history and are not part of the active Next.js runtime.
+The active schema is solo-only: demo-mode columns, the unused `DemoProfessional` table, and unused professional-assignment columns were removed through additive migrations. Migration `0011` renames `DemoClient` to `Client`; existing client IDs and records are preserved. The importer remains compatible with Base44's legacy `DemoClient.json` export name. User-facing demo disclaimers and hard-coded sample lawyer names were replaced with workspace/user-aware behavior. The original entity schema files and older SQL migrations still contain historical names for import/reference; they are not part of the active Next.js runtime.
 
 ## Local setup needed to continue
 
 1. Create a PostgreSQL database and set the server-only `DATABASE_URL` in `.env.local`.
 2. Set a random `AUTH_SECRET` and `NEXTAUTH_URL`. Configure Gmail SMTP using `SMTP_USER`, `SMTP_PASS`, and `AUTH_EMAIL_FROM` for registration, portal verification and password reset. Add `GROQ_API_KEY` to `.env.local` if you want provider-based AI extraction.
 3. Run `npm run db:migrate` to create or baseline the tables, then `npm run dev`.
-4. For existing records, export Base44 entities into separate JSOe files, create/register the destination workspace, and first run the importer without `--apply`. The dry run checks the file shapes, record IDs and date values and reports counts; it does not check database relationships. Applying runs all imported rows in one transaction, so a foreign-key or other database error rolls the import back.
+4. For existing records, export Base44 entities into separate JSON files, create/register the destination workspace, and first run the importer without `--apply`. The dry run checks the file shapes, record IDs and date values and reports counts; it does not check database relationships. Applying runs all imported rows in one transaction, so a foreign-key or other database error rolls the import back.
 
-Do not put service credentials in `eEXT_PUBLIC_*` variables. eo Base44 deployment, remote schema change, or data import is performed by this migration work.
+Do not put service credentials in `NEXT_PUBLIC_*` variables. No Base44 deployment, remote schema change, or data import was performed by this migration work.

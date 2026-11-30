@@ -53,13 +53,10 @@ src/
   lib/server/              Auth, authorization, Drizzle, storage, portal, and AI code
 base44/
   entities/                Local Base44 entity schemas used by metadata/import tooling
-  functions/               Legacy handlers retained while Base44 callers remain
-  shared/                  Shared domain rules and generated backend copies
 drizzle/                   PostgreSQL migration SQL and Drizzle snapshots
-scripts/                   Importer, shared-rule sync, and HTTP smoke check
+scripts/                   Export importer and HTTP smoke check
 tests/                     Unit and mocked API/auth/portal checks
 docs/                      Product scope, feature status, architecture, migration notes
-legacy/base44/             Original framework wiring and historical instructions
 .migration-backup/         Ignored snapshot from before the Next.js migration
 ```
 
@@ -91,7 +88,7 @@ The practice layout also has an `AuthGate`, but that is only a screen-level sign
 
 ## Other important flows
 
-- **Registration/login/reset:** Auth pages live in `src/app` and `src/features/auth`; their API routes live under `src/app/api/auth`. Passwords use bcrypt hashes. Registration requires a one-time six-digit email code; password reset uses one-time hashed tokens. Gmail SMTP delivery needs credentials and has not been verified live. MFA, OAuth consent and some alternate social login paths still depend on Base44.
+- **Registration/login/reset:** Auth pages live in `src/app` and `src/features/auth`; their API routes live under `src/app/api/auth`. Passwords use bcrypt hashes. Registration requires a one-time six-digit email code; password reset uses one-time hashed tokens. Gmail SMTP delivery needs credentials and has not been verified live. Optional Google sign-in uses Auth.js. MFA and MCP consent are not implemented locally.
 - **Client document portal:** `src/app/client/[token]/page.jsx` displays a separate client page. A long request-specific token starts an email-code challenge to the client's saved email. Protected API routes also require a signed, short-lived HttpOnly cookie before returning data, saving answers or uploading. The professional dashboard does not expose private file paths.
 - **AI extraction:** `src/app/api/ai/extract/route.ts` and `src/lib/server/ai-extraction.ts` read private files on the server. Extracted values need professional review, and existing approved corrections must be retained.
 - **Solo workspace:** New signups create a solo-lawyer workspace. The old `Workspace.practice_type` column is removed by migration 0002; it does not control access.
@@ -111,13 +108,13 @@ The checked-in Drizzle SQL is a starting baseline for the supported database sta
 
 - Removed root `vite.config.js` and `wrangler.jsonc`: the active root scripts use `next dev`, `next build`, and `next start`, and the root Next.js runtime has no references to those old config files. Their pre-migration copies remain in `.migration-backup/`.
 - Removed the empty `src/generated/` directory and empty `.tanstack/` temporary cache.
-- Kept `src/routeTree.gen.ts`, `src/start.js`, `src/server.js`, and Base44 error-capture files as legacy compatibility/reference files. The original route tree is still imported by `legacy/base44/router.jsx`; the owner’s instructions say not to edit it.
-- Kept `base44/`, `legacy/base44/`, the ignored migration backup, and `@base44/sdk`: there are still Base44 authentication callers, local entity source schemas, shared rules, and migration reference material.
+- Kept `src/routeTree.gen.ts`, `src/server.js`, and Base44 error-capture files as inactive reference files; they are not loaded by the Next.js runtime. Removed the obsolete TanStack Start entrypoint.
+- Removed the Base44 SDK, Base44 auth proxy, unreachable MFA/MCP consent screens, legacy backend handlers, and original TanStack app wiring. Kept only the export importer and entity definitions to support a future data import.
 - Kept `.wrangler/` because it contains local SQLite/runtime state. It is ignored by Git and is not application source; do not delete it as “old code” without separately deciding that local state can be discarded.
 
 ## What is still incomplete or unverified
 
-- MFA, OAuth consent, and some alternate social sign-in operations still use Base44. Do not remove the SDK until all active callers are migrated and checked.
+- MFA and MCP consent are not implemented locally. The active Next.js runtime has no Base44 SDK dependency or Base44 service calls.
 - Registration, portal verification and password-reset email use Nodemailer with Gmail SMTP. Delivery depends on dedicated Gmail SMTP credentials and has not been tested live.
 - There is no Base44 export yet. `scripts/import-base44-export.ts` exists, but existing records and file binaries have not been imported.
 - The importer needs a destination workspace that already exists. Start with a dry run, review its output, then only apply to the intended local database. Its usage is `npm run import:base44 -- --source <export-folder> --workspace-id <id> [--apply]`.
@@ -155,7 +152,7 @@ npm run db:generate
 2. Provision a disposable local PostgreSQL database and verify the Drizzle migration there.
 3. Exercise the login, reset, workspace CRUD, client portal, upload, and AI review flows in the browser against that local database.
 4. When the owner has a Base44 export, inspect its shape and workspace mapping, run the importer without `--apply`, review counts and validation results, then import into a disposable database before deciding how to import into the intended database.
-5. Migrate remaining Base44 authentication callers. Only then reconsider the Base44 SDK and old runtime files, while keeping the source entity definitions or a deliberate replacement for them.
+5. If MFA or MCP consent is needed, implement it with local services before adding routes. Keep the importer and legacy entity definitions only while the owner may still need to import a Base44 export.
 6. Keep `docs/FEATURE_STATUS.md` and this handoff aligned with observed code and verification. Clearly label mocked tests, local database checks, and live provider checks separately.
 
 Preserve existing client, case and workflow records. Feedback interview data is explicitly removed by migration 0001 as requested. Do not deploy or change live Base44 data during local cleanup.
@@ -166,4 +163,4 @@ Preserve existing client, case and workflow records. Feedback interview data is 
 - Kept `base44/entities/DemoClient.jsonc` and the export importer’s `DemoClient` input mapping only for compatibility with a future Base44 export. The importer writes those rows into `Client`.
 - Removed active `demo_mode` columns, the unused `DemoProfessional` table, and unused `assigned_to` columns from client, case, deadline, notice, and task records through migrations. Old Base44 entity definitions and historical migrations still show old names; they are not the active Next.js schema.
 - Removed demo-only labels/sample financial defaults from user-facing screens and replaced hard-coded `Ali Raza` actor values with the signed-in practice owner’s name.
-- The app is still not production-ready: MFA/OAuth consent and alternate sign-in paths retain Base44 dependencies; production email delivery, persistent cloud file storage/backups, live AI integration, deployment security and full authorization/feature verification still need work. See `docs/FEATURE_STATUS.md` and `docs/INDEPENDENT_MIGRATION.md`.
+- The app is still not production-ready: production email delivery, persistent cloud file storage/backups, live AI integration, deployment security and full authorization/feature verification still need work. MFA and MCP consent are not implemented locally. See `docs/FEATURE_STATUS.md` and `docs/INDEPENDENT_MIGRATION.md`.

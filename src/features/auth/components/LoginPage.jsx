@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useReturnTo } from "@/features/auth/lib/use-return-to";
 
-// The /login page. ?returnTo= (or the platform's ?from_url=) is where the visitor
-// goes after signing in — the login gate and the MCP consent page send people here with it.
+// The /login page. ?returnTo= (or a legacy ?from_url= value) is where the visitor
+// goes after signing in.
 export function LoginPage() {
   const returnTo = useReturnTo();
   const [email, setEmail] = useState("");

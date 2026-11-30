@@ -1,6 +1,6 @@
 # Migration and deployment notes
 
-The active runtime is Next.js App Router with Auth.js, Drizzle ORM and PostgreSQL. The local migration also includes workspace-scoped API routes, hashed client portal links, private uploads and server-side AI document extraction. See [the independent migration tracker](INDEPENDENT_MIGRATION.md) for what still depends on Base44.
+The active runtime is Next.js App Router with Auth.js, Drizzle ORM and PostgreSQL. The local migration also includes workspace-scoped API routes, hashed client portal links, private uploads and server-side AI document extraction. The Next.js runtime does not call Base44 services; the importer and archived source files remain for migration reference.
 
 ## Local setup
 
@@ -49,10 +49,10 @@ The importer preserves record IDs and timestamps, adds the selected workspace ID
 
 The app has not been deployed or tested against a live PostgreSQL instance. Before using a host, confirm that its Node.js runtime and filesystem are persistent. The current private storage adapter writes local files; ephemeral serverless filesystems or multiple app instances need an object-storage adapter and backup policy.
 
-Registration uses a six-digit email code sent through configured SMTP; client portal access also requires a code sent to the saved client email. Live delivery has not been verified. MFA, OAuth consent and Microsoft/Apple/Facebook sign-in still call Base44. The Base44 SDK remains until those auth flows are migrated. Workspace membership is the current data boundary; per-client assignment permissions are not implemented.
+Registration uses a six-digit email code sent through configured SMTP; client portal access also requires a code sent to the saved client email. Live delivery has not been verified. Optional Google sign-in uses Auth.js. MFA and MCP consent are not implemented locally. Workspace membership is the current data boundary; per-client assignment permissions are not implemented.
 
 The AI adapter calls Groq's OpenAI-compatible Chat Completions API from the server and never sends the provider key to the browser. Images are sent as image inputs; PDFs are parsed locally for selectable text before the text is sent. Scanned PDFs need to be uploaded as images. No live API call has been verified, so extraction accuracy and account-specific free-tier limits remain unverified. Groq states that inference inputs and outputs are not retained by default, with limited temporary retention possible for reliability or abuse monitoring; review its current data controls before using real client documents.
 
 ## Historical framework migration
 
-The earlier TanStack Start to Next.js move retained Base44-managed files and legacy Base44 handlers for reference. They are not the implementation used by the current CRUD, portal, upload or AI feature services. No Base44 deployment, remote schema change or live record update has been performed.
+The earlier TanStack Start to Next.js move retained Base44-managed files and legacy handlers for reference. They are not used by the current CRUD, portal, upload or AI feature services. No Base44 deployment, remote schema change or live record update has been performed.

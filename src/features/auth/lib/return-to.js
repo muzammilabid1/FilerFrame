@@ -1,16 +1,14 @@
-// Post-auth destination, shared by the auth pages and the MCP consent page.
+// Post-auth destination shared by the local Auth.js pages.
 // Keep the check in one place — it is security-sensitive.
 //
-// Reads ?returnTo= (our pages) or ?from_url= (what the platform's redirectToLogin
-// and login-gate redirects send). A same-origin check alone is not enough: a
+// Reads ?returnTo= or a legacy ?from_url= value. A same-origin check alone is not enough: a
 // value like "/.//evil.com" or "/\evil.com" parses same-origin but normalizes
 // to a protocol-relative "//evil.com" when assigned to location.href, so the
 // resolved path must start with exactly one "/" and contain no backslash.
 //
 // An auth page is never a destination: coming back to /reset-password?token=…
-// would carry a live one-time credential through the login round-trip (and,
-// via Google, into the provider's OAuth state), and the other three would just
-// loop. `/oauth/consent` is a legitimate destination and is not in this set.
+// would carry a live one-time credential through the login round-trip, and the
+// other auth pages would just loop.
 const AUTH_PAGES = new Set(["/login", "/register", "/forgot-password", "/reset-password"]);
 
 export function safeReturnTo(search) {
@@ -24,8 +22,7 @@ export function sanitizeReturnTo(raw) {
   try {
     const url = new URL(raw, window.location.origin);
     if (url.origin !== window.location.origin) return "/";
-    // Bootstrap params must never ride through a login round-trip and get
-    // persisted into the fresh session. App-flow params (e.g. the consent ctx) stay.
+    // Legacy bootstrap params must never ride through a login round-trip.
     for (const p of [
       "access_token",
       "clear_access_token",
