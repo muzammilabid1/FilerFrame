@@ -40,9 +40,6 @@
       "type": "string",
       "format": "date"
     },
-    "assigned_to": {
-      "type": "string"
-    },
     "status": {
       "type": "string",
       "enum": [

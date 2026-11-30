@@ -4,7 +4,7 @@ Migration from Base44 to a self-hosted Next.js and PostgreSQL application is in 
 
 ## Implemented locally
 
-- Replaced Prisma with a Drizzle ORM PostgreSQL schema in `src/lib/server/schema.ts`, preserving the remaining 17 local Base44 entity definitions plus users, workspaces, workspace membership, stored files and password reset tokens.
+- Replaced Prisma with a Drizzle ORM PostgreSQL schema in `src/lib/server/schema.ts`, preserving active business entities and adding users, workspaces, workspace membership, stored files and password reset tokens. Legacy `DemoClient` exports are mapped into the active `Client` table.
 - Added Drizzle migrations. Migration 0001 removes Research/Feedback; migration 0002 adds hashed email-verification code storage and removes the obsolete workspace practice-type column. Existing accounts are marked verified by migration 0002 to preserve access.
 - Added Auth.js email/password login and registration for solo-lawyer workspaces. Registration now sends a short-lived six-digit verification code through configured SMTP; unverified password logins are rejected.
 - Added one-time password reset tokens stored as hashes, generic email responses, one-hour expiry, a Nodemailer SMTP adapter and session-version invalidation after reset. Optional Google OAuth can sign in an existing local account.
@@ -27,11 +27,15 @@ The app is initially for solo lawyers: signup has no Firm/Solo selector, and Set
 - Registration, portal verification and password reset email require server-only Gmail SMTP credentials and a sender matching that account. Live email delivery has not been tested.
 - Private storage currently uses the configured local filesystem. Multi-instance/cloud object storage and backup/retention policy are not implemented.
 - The Base44 SDK package and public configuration remain for the auth flows above.
-- `GROQ_API_KEY` and an available Groq model are needed for live AI extraction. The free API tier is rate-limited. No real model request has been made during local verification.
+- `GROQ_API_KEY` and an available Groq model are needed for live AI extraction. The owner previously reported one successful extraction; repeatability, free-tier limits and extraction quality have not been systematically verified.
 - Existing UI pages have not all been exercised against the new database API. Data import, foreign-key behavior and authorization have not been checked against a live PostgreSQL instance.
 - The importer does not move file binaries. Base44 file references remain metadata until those files are downloaded and copied to the new private storage.
 - Workspace members can access records in their workspace; per-client assignment permissions and finer-grained sharing rules are not implemented.
 - eo Base44 export is available yet. The importer is built and dry-run-first, but it has not imported records.
+
+## Solo-only schema cleanup — 23 November 2026
+
+The active schema is solo-only: demo-mode columns, the unused `DemoProfessional` table, and unused professional-assignment columns were removed through additive migrations. Migration `0011` renames `DemoClient` to `Client`; existing client IDs and records are preserved. The importer remains compatible with Base44's legacy `DemoClient.json` export name. User-facing demo disclaimers and hard-coded sample lawyer names were replaced with workspace/user-aware behavior. Historical Base44 schemas/functions and older SQL migrations still contain legacy names for import or reference history and are not part of the active Next.js runtime.
 
 ## Local setup needed to continue
 

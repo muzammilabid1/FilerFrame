@@ -121,13 +121,12 @@ test("creates ignore client-supplied workspace ownership", async () => {
         name: "Client",
         client_type: "Individual",
         workspace_id: "workspace-b",
-        demo_mode: "solo",
       });
     },
   );
 
   assert.equal(received.data.workspace_id, "workspace-a");
-  assert.equal(received.data.demo_mode, "solo");
+  assert.equal("demo_mode" in received.data, false);
 });
 
 test("records cannot link to a record in another workspace", async () => {

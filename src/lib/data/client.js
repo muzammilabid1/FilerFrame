@@ -36,7 +36,6 @@ function createEntityClient(resource) {
 
 export const db = {
   clients: createEntityClient("clients"),
-  professionals: createEntityClient("professionals"),
   cases: createEntityClient("cases"),
   tasks: createEntityClient("tasks"),
   requests: createEntityClient("requests"),

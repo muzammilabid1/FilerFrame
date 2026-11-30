@@ -9,7 +9,7 @@ import {
 } from "../src/lib/server/portal-auth.ts";
 import {
   clientLinkTable,
-  demoClientTable,
+  clientTable,
   docRequestTable,
   documentTable,
   portalAccessLogTable,
@@ -51,11 +51,7 @@ test("portal links store only a hash and return the raw token to the caller once
   await withStoreMocks(
     {
       selectOne: async (table) =>
-        table === docRequestTable
-          ? request
-          : table === demoClientTable
-            ? { email: "client@example.test" }
-            : null,
+        table === docRequestTable ? request : table === clientTable ? { email: "client@example.test" } : null,
       selectMany: async () => [],
       transaction: async (callback) =>
         callback({
@@ -113,7 +109,7 @@ test("guest portal projection excludes internal client, case, and file details",
             internal_note: "private request note",
           };
         }
-        if (table === demoClientTable)
+        if (table === clientTable)
           return {
             id: "client-a",
             name: "Fictional Client",
@@ -217,7 +213,7 @@ test("portal reads, answers, and uploads stay locked until email verification", 
             items: [],
             questions: [],
           };
-        if (table === demoClientTable) return { id: "client-a", email: "client@example.test" };
+        if (table === clientTable) return { id: "client-a", email: "client@example.test" };
         return null;
       },
       countRows: async () => 0,
@@ -286,7 +282,7 @@ test("a correct portal email code creates a session bound to that link", async (
             items: [],
             questions: [],
           };
-        if (table === demoClientTable) return { id: "client-a", email: "client@example.test" };
+        if (table === clientTable) return { id: "client-a", email: "client@example.test" };
         if (table === portalVerificationCodeTable)
           return {
             id: "code-a",

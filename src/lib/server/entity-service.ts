@@ -3,8 +3,7 @@ import { resourceTables, modelTables } from "@/lib/server/schema";
 import { store } from "@/lib/server/store";
 
 const resourceModels = {
-  clients: "DemoClient",
-  professionals: "DemoProfessional",
+  clients: "Client",
   cases: "TaxCase",
   tasks: "Task",
   requests: "DocRequest",
@@ -22,24 +21,24 @@ const resourceModels = {
 } as const;
 
 const references: Record<string, Record<string, string>> = {
-  ActivityLog: { client_id: "DemoClient", case_id: "TaxCase" },
-  ClientLink: { client_id: "DemoClient", case_id: "TaxCase", request_id: "DocRequest" },
-  CommunicationLog: { client_id: "DemoClient", case_id: "TaxCase" },
-  Deadline: { client_id: "DemoClient", case_id: "TaxCase" },
-  DocRequest: { client_id: "DemoClient", case_id: "TaxCase" },
+  ActivityLog: { client_id: "Client", case_id: "TaxCase" },
+  ClientLink: { client_id: "Client", case_id: "TaxCase", request_id: "DocRequest" },
+  CommunicationLog: { client_id: "Client", case_id: "TaxCase" },
+  Deadline: { client_id: "Client", case_id: "TaxCase" },
+  DocRequest: { client_id: "Client", case_id: "TaxCase" },
   Document: {
-    client_id: "DemoClient",
+    client_id: "Client",
     case_id: "TaxCase",
     request_id: "DocRequest",
     file_uri: "StoredFile",
   },
-  FbrNotice: { client_id: "DemoClient", case_id: "TaxCase" },
-  FinancialRecord: { client_id: "DemoClient" },
+  FbrNotice: { client_id: "Client", case_id: "TaxCase" },
+  FinancialRecord: { client_id: "Client" },
   PortalAccessLog: { request_id: "DocRequest" },
-  Reconciliation: { client_id: "DemoClient", case_id: "TaxCase" },
-  ReminderLog: { client_id: "DemoClient", case_id: "TaxCase", request_id: "DocRequest" },
-  Task: { client_id: "DemoClient", case_id: "TaxCase" },
-  TaxCase: { client_id: "DemoClient" },
+  Reconciliation: { client_id: "Client", case_id: "TaxCase" },
+  ReminderLog: { client_id: "Client", case_id: "TaxCase", request_id: "DocRequest" },
+  Task: { client_id: "Client", case_id: "TaxCase" },
+  TaxCase: { client_id: "Client" },
 };
 
 export class ApiError extends Error {
@@ -112,12 +111,6 @@ function sanitizeRecord(
       if (output[name] === undefined || output[name] === null || output[name] === "")
         throw new ApiError(`Missing required field: ${name}`, 400);
     }
-  }
-  if (Object.hasOwn(output, "demo_mode") && !["firm", "solo"].includes(String(output.demo_mode)))
-    throw new ApiError("Invalid demonstration mode", 400);
-  if (Object.hasOwn(output, "demo_mode") === false) {
-    const mode = (input as Record<string, unknown>).demo_mode;
-    if (mode !== undefined) output.demo_mode = mode;
   }
   return output;
 }

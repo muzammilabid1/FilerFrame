@@ -32,47 +32,87 @@ function extractionPrompt(docType: string) {
   return `You are extracting information from ONE uploaded tax or financial document for a Pakistani tax practice. The lawyer's initial document label is "${docType || "Supporting document"}"; use it only as a hint. Read the actual document and decide its real type.\n\nCreate the field labels from the document itself. Return one field for each distinct, useful value that is visibly printed, using the printed heading when possible or a short accurate label when the document has no heading. Include relevant names, identifiers, dates, tax periods, amounts, rates, totals, and references. Keep separate values separate.\n\nRules:\n1. Never invent, infer, calculate, round, or fill a value. A blank or absent amount is not zero.\n2. Do not create expected-field labels for values that are not present. Return only fields you can actually point to in the document.\n3. Preserve numbers, currency, dates, tax year and tax period as printed. Do not combine a tax year with a tax period.\n4. Set confidence High for clearly legible text, Medium for partly legible text, and Low for uncertain text.\n5. Include a source page number when known.\n6. If the file is blank, corrupt, or unrelated to tax/finance, set unsupported true and return no fields. If any readable tax or financial information is present, extract it and set unsupported false.\n7. Do not provide legal advice. Every extracted value is a draft that a lawyer must review.`;
 }
 
-async function requestGroqResult(apiKey: string, model: string, content: Array<Record<string, unknown>>) {
-  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model,
-      temperature: 0.1,
-      max_completion_tokens: 6000,
-      response_format: {
-        type: "json_schema",
-        json_schema: { name: "tax_document_extraction", strict: true, schema: outputSchema },
-      },
-      messages: [{ role: "user", content }],
-    }),
-    signal: AbortSignal.timeout(120_000),
-  });
-  if (!response.ok) {
+let nextGroqApiKeyIndex = 0;
+
+function configuredGroqApiKeys() {
+  const keys = [
+    process.env.GROQ_API_KEY_1,
+    process.env.GROQ_API_KEY_2,
+    process.env.GROQ_API_KEY_3,
+    process.env.GROQ_API_KEY_4,
+    process.env.GROQ_API_KEY,
+  ]
+    .map((key) => key?.trim())
+    .filter((key): key is string => !!key);
+
+  return [...new Set(keys)];
+}
+
+async function requestGroqResult(
+  apiKeys: readonly string[],
+  model: string,
+  content: Array<Record<string, unknown>>,
+) {
+  let limitedRetryAfter = 0;
+  let rejectedKeys = 0;
+  const startIndex = nextGroqApiKeyIndex % apiKeys.length;
+
+  for (let offset = 0; offset < apiKeys.length; offset += 1) {
+    const keyIndex = (startIndex + offset) % apiKeys.length;
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKeys[keyIndex]}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        temperature: 0.1,
+        max_completion_tokens: 6000,
+        response_format: {
+          type: "json_schema",
+          json_schema: { name: "tax_document_extraction", strict: true, schema: outputSchema },
+        },
+        messages: [{ role: "user", content }],
+      }),
+      signal: AbortSignal.timeout(120_000),
+    });
+
+    if (response.ok) {
+      nextGroqApiKeyIndex = (keyIndex + 1) % apiKeys.length;
+      const data = (await response.json()) as Record<string, any>;
+      try {
+        return JSON.parse(data.choices?.[0]?.message?.content || "") as Record<string, any>;
+      } catch {
+        throw new ApiError("The AI response could not be understood. Please try again.", 502);
+      }
+    }
+
     console.error("Document extraction provider returned HTTP", response.status);
     if (response.status === 429) {
-      const retryAfter = response.headers.get("retry-after");
-      const seconds = retryAfter ? Number(retryAfter) : NaN;
-      if (Number.isFinite(seconds) && seconds > 0)
-        throw new ApiError(
-          `Groq is temporarily limiting AI requests. Wait about ${Math.ceil(seconds)} seconds, then try again. Your uploaded file is still saved.`,
-          429,
-        );
-      throw new ApiError(
-        "Groq has reached a request or token limit for this model. Check the Groq Console limits and reset time, then try again. Your uploaded file is still saved.",
-        429,
-      );
+      const retryAfter = Number(response.headers.get("retry-after"));
+      if (Number.isFinite(retryAfter) && retryAfter > limitedRetryAfter) limitedRetryAfter = retryAfter;
+      continue;
     }
-    if (response.status === 401 || response.status === 403)
-      throw new ApiError("The AI provider rejected its API key. Check GROQ_API_KEY on the server.", 503);
+    if (response.status === 401 || response.status === 403) {
+      rejectedKeys += 1;
+      continue;
+    }
+
     throw new ApiError("The document could not be read. Try a clearer copy, or review it manually.", 502);
   }
-  const data = (await response.json()) as Record<string, any>;
-  try {
-    return JSON.parse(data.choices?.[0]?.message?.content || "") as Record<string, any>;
-  } catch {
-    throw new ApiError("The AI response could not be understood. Please try again.", 502);
-  }
+
+  if (limitedRetryAfter > 0)
+    throw new ApiError(
+      `All configured Groq projects are currently rate-limited. Wait about ${Math.ceil(limitedRetryAfter)} seconds, then try again. Your uploaded file is still saved.`,
+      429,
+    );
+  if (rejectedKeys === apiKeys.length)
+    throw new ApiError(
+      "Groq rejected all configured API keys. Check GROQ_API_KEY_1 through GROQ_API_KEY_4 on the server.",
+      503,
+    );
+  throw new ApiError(
+    "Groq has reached a request or token limit for the configured projects. Check the Groq Console limits and reset time, then try again. Your uploaded file is still saved.",
+    429,
+  );
 }
 
 async function readPdfText(bytes: Uint8Array) {
@@ -104,9 +144,12 @@ export async function extractStoredDocument(workspaceId: string, documentId: str
   });
   if (!doc) throw new ApiError("This document could not be found.", 404);
   if (!doc.file_uri) throw new ApiError("No uploaded file is attached to this document.", 400);
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey)
-    throw new ApiError("AI extraction is not configured. Add GROQ_API_KEY to the server environment.", 503);
+  const apiKeys = configuredGroqApiKeys();
+  if (!apiKeys.length)
+    throw new ApiError(
+      "AI extraction is not configured. Add GROQ_API_KEY_1 or GROQ_API_KEY to the server environment.",
+      503,
+    );
 
   const { stored, bytes } = await readPrivateFile(workspaceId, doc.file_uri);
   let content: Array<Record<string, unknown>>;
@@ -147,10 +190,10 @@ export async function extractStoredDocument(workspaceId: string, documentId: str
     ];
   }
   const model = process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
-  let result = await requestGroqResult(apiKey, model, content);
+  let result = await requestGroqResult(apiKeys, model, content);
   let rawFields: Array<Record<string, unknown>> = Array.isArray(result.fields) ? result.fields : [];
   if (rawFields.length === 0) {
-    result = await requestGroqResult(apiKey, model, [
+    result = await requestGroqResult(apiKeys, model, [
       ...content,
       {
         type: "text",

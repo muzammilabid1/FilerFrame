@@ -1,12 +1,12 @@
 const TONES = {
-  slate: "bg-slate-100 text-slate-700 ring-slate-200/70",
-  teal: "bg-teal-50 text-teal-700 ring-teal-200/70",
-  amber: "bg-amber-50 text-amber-700 ring-amber-200/70",
-  rose: "bg-rose-50 text-rose-700 ring-rose-200/70",
-  indigo: "bg-indigo-50 text-indigo-700 ring-indigo-200/70",
-  sky: "bg-sky-50 text-sky-700 ring-sky-200/70",
+  slate: "bg-muted text-muted-foreground ring-border/80",
+  teal: "bg-success-soft text-success-foreground ring-success/20",
+  amber: "bg-warning-soft text-warning-foreground ring-warning/25",
+  rose: "bg-error-soft text-error-foreground ring-error/20",
+  indigo: "bg-info-soft text-info-foreground ring-info/20",
+  sky: "bg-info-soft text-info-foreground ring-info/20",
   violet: "bg-violet-50 text-violet-700 ring-violet-200/70",
-  emerald: "bg-emerald-50 text-emerald-700 ring-emerald-200/70",
+  emerald: "bg-success-soft text-success-foreground ring-success/20",
 };
 
 const STATUS_TONE = {

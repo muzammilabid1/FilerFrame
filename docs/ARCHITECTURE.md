@@ -62,7 +62,7 @@ Next.js page -> feature UI -> query hooks -> same-origin API route
 
 The practice UI waits for the single shared auth query after hydration. Every staff route verifies an active workspace membership on the server. Guest portal routes require a request-specific capability token. The QueryClient belongs to its provider; it is not a shared server-side singleton.
 
-New accounts create a solo-lawyer workspace. Legacy `demo_mode` columns may still exist on imported records, but active queries do not use them to determine authorization or separate workspace data.
+New accounts create a solo-lawyer workspace. The active schema uses `workspace_id` to scope practice data. The active schema has no Firm/Solo `demo_mode`; the `Client` table replaces the legacy `DemoClient` name. The importer still accepts Base44 exports under their original entity names.
 
 The guest portal validates a random 64-character hex link token using its SHA-256 hash in PostgreSQL, then requires a short-lived code sent to the saved client email. A signed, short-lived HttpOnly cookie gates request data, questionnaire writes and uploads. Links are checked for expiry, revocation and request state on each call. Uploads are bounded and checked against the requested item and file signature before private storage. Guest file contents never enter the URL or browser referrer. Full production hardening remains separate work.
 
@@ -81,6 +81,6 @@ The new routes replace the portal and extraction operations above. The original 
 
 ## Rules shared between browser and backend
 
-`npm run sync:backend` generates backend copies of the pure checklist rules, extraction rules and demo definitions. Sources stay in their feature modules; generated copies carry a header. This keeps backend deployment self-contained without importing React or browser SDK code from `src/`.
+`npm run sync:backend` generates legacy Base44 copies of the pure checklist and extraction rules. Sources stay in their feature modules; generated copies carry a header. This keeps those retained legacy handlers self-contained without importing React or browser SDK code from `src/`.
 
 After editing one of those source modules: synchronize, format, run tests and build. Do not hand-edit the generated copies.

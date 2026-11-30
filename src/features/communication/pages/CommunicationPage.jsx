@@ -20,7 +20,7 @@ import { fmtDate, relative } from "@/lib/format";
 const LANGUAGES = ["English", "Urdu", "Roman Urdu"];
 
 export default function CommunicationPage() {
-  const { practiceName } = usePracticeProfile();
+  const { practiceName, lawyerName } = usePracticeProfile();
   const { data: clients = [] } = useCollection("clients", db.clients);
   const { data: cases = [] } = useCollection("cases", db.cases);
   const { data: requests = [] } = useCollection("requests", db.requests);
@@ -82,7 +82,7 @@ export default function CommunicationPage() {
       message_type: template.label,
       language,
       message,
-      logged_by: "Ali Raza",
+      logged_by: lawyerName,
       status,
       follow_up: followUp,
     });

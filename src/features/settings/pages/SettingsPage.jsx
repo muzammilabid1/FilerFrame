@@ -8,7 +8,8 @@ import PageHeader from "@/components/common/PageHeader";
 import SectionCard from "@/components/common/SectionCard";
 import { Button } from "@/components/ui/button";
 import { inputClass, textareaClass } from "@/components/common/FormField";
-import { db, updateWorkspace, useCollection, useInvalidate, useWorkspace } from "@/lib/data";
+import { useAuth } from "@/features/auth/components/AuthProvider";
+import { db, updateProfile, updateWorkspace, useCollection, useInvalidate, useWorkspace } from "@/lib/data";
 
 const emptyFirm = {
   firm_name: "",
@@ -23,23 +24,46 @@ const emptyFirm = {
 };
 
 export default function SettingsPage() {
+  const { user, refresh } = useAuth();
   const { data: firmRecords = [] } = useCollection("firm", db.firm);
   const { data: workspace } = useWorkspace();
   const invalidate = useInvalidate();
   const firm = firmRecords[0];
   const [form, setForm] = useState(emptyFirm);
   const [practiceName, setPracticeName] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [saving, setSaving] = useState(false);
+  const [savingDisplayName, setSavingDisplayName] = useState(false);
 
   useEffect(() => {
     setPracticeName(workspace?.name || "");
   }, [workspace?.name]);
 
   useEffect(() => {
+    setDisplayName(user?.name || user?.email?.split("@")[0] || "");
+  }, [user?.email, user?.name]);
+
+  useEffect(() => {
     if (firm) setForm({ ...emptyFirm, ...firm });
   }, [firm?.id]);
 
   const set = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
+
+  const saveDisplayName = async () => {
+    const name = displayName.trim();
+    if (savingDisplayName || !name) return;
+
+    setSavingDisplayName(true);
+    try {
+      await updateProfile({ name });
+      await refresh();
+      toast.success("Profile name saved");
+    } catch (error) {
+      toast.error(error.message || "Your dashboard greeting name could not be saved");
+    } finally {
+      setSavingDisplayName(false);
+    }
+  };
 
   const saveSettings = async () => {
     if (saving) return;
@@ -63,7 +87,7 @@ export default function SettingsPage() {
       <PageHeader
         meta="Practice configuration"
         title="Settings"
-        description="Update your practice name and the contact details shown on workpapers."
+        description="Manage your profile name, practice name and contact details shown on workpapers."
       >
         <Button
           onClick={saveSettings}
@@ -76,9 +100,42 @@ export default function SettingsPage() {
 
       <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
         <div className="space-y-4">
-          <SectionCard title="Practice profile" subtitle="Workspace name and basic identity">
-            <div className="grid gap-3 sm:grid-cols-2">
+          <SectionCard
+            title="Your profile"
+            subtitle="This name is used across the platform, including your dashboard greeting and profile menu."
+          >
+            <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
               <label className="block sm:col-span-2">
+                <span className="mb-1.5 block text-[11.5px] font-medium text-slate-600">Profile name</span>
+                <input
+                  value={displayName}
+                  onChange={(event) => setDisplayName(event.target.value)}
+                  className={inputClass}
+                  maxLength={80}
+                  autoComplete="name"
+                  required
+                />
+                <span className="mt-1.5 block text-[11px] text-muted-foreground">
+                  The email-based name is only the starting value. Your saved profile name is used across the
+                  app.
+                </span>
+              </label>
+              <div className="sm:col-span-2 sm:flex sm:justify-end">
+                <Button
+                  onClick={saveDisplayName}
+                  disabled={savingDisplayName || !displayName.trim()}
+                  className="h-9 gap-1.5 bg-ink text-[13px] text-white hover:bg-ink/90"
+                >
+                  <Save className="h-4 w-4" />
+                  {savingDisplayName ? "Saving…" : "Save profile name"}
+                </Button>
+              </div>
+            </div>
+          </SectionCard>
+
+          <SectionCard title="Practice profile" subtitle="Your solo practice name and identity">
+            <div className="grid gap-3">
+              <label className="block">
                 <span className="mb-1.5 block text-[11.5px] font-medium text-slate-600">Practice name</span>
                 <input
                   value={practiceName}

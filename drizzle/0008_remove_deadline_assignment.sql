@@ -1,0 +1,1 @@
+ALTER TABLE "Deadline" DROP COLUMN "assigned_to";

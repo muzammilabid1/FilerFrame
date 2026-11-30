@@ -94,7 +94,7 @@ export default function TaxHistoryPage() {
         <select
           value={activeId}
           onChange={(event) => setClientId(event.target.value)}
-          className={`${inputClass} h-9 w-[240px] text-[12.5px]`}
+          className={`${inputClass} h-10 w-full text-[12.5px] sm:w-[240px]`}
         >
           {clients.map((item) => (
             <option key={item.id} value={item.id}>

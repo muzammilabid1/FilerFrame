@@ -11,7 +11,6 @@ export function usePracticeProfile() {
 
   return {
     workspace,
-    isSolo: true,
     practiceName,
     practiceShort: practiceName,
     lawyerName,

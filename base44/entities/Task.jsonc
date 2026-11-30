@@ -29,9 +29,6 @@
     "case_title": {
       "type": "string"
     },
-    "assigned_to": {
-      "type": "string"
-    },
     "priority": {
       "type": "string",
       "enum": [

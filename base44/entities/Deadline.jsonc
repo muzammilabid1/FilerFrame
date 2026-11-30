@@ -41,9 +41,6 @@
     "case_title": {
       "type": "string"
     },
-    "assigned_to": {
-      "type": "string"
-    },
     "kind": {
       "type": "string",
       "enum": [

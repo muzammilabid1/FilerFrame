@@ -1,0 +1,1 @@
+ALTER TABLE "FbrNotice" DROP COLUMN "assigned_to";

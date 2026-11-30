@@ -214,8 +214,8 @@ export default function ClientPreviewPage() {
               </Link>
             </div>
             <p className="mt-6 text-[10.5px] text-muted-foreground">
-              Demonstration only — no real client data should be uploaded here. Files are stored privately and
-              opened only by the signed-in practice account.
+              This is a staff preview. Share the secure client portal link generated for the request so your
+              client can verify their email. Files uploaded here are stored privately for your practice.
             </p>
           </div>
         ) : (

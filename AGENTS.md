@@ -7,8 +7,8 @@ The owner requested migration from TanStack Start to **Next.js App Router**. Use
 - Keep the existing UI in JavaScript/JSX. Use TypeScript for new Next.js backend routes and server services in the independent-backend migration.
 - Keep `src/app` route files small. Put feature UI, rules and services under `src/features/<module>`.
 - Use native `next/link` and `next/navigation`. Use `buildHref` for encoded dynamic identifiers and query parameters.
-- Preserve the existing UI, all feature routes, client/case relationships, and fictional records.
-- Firm and Solo are demonstrations selected by `demo_mode`, not secure tenant boundaries. Preserve filtering and cache keys in reads and mode stamps in new records.
+- Preserve the existing UI, all feature routes, client/case relationships, and saved user/workspace/business data during cleanup.
+- The initial product is solo-lawyer only. `workspace_id` scopes practice data; do not add Firm/Solo demo-mode columns or filtering.
 - Use shared UI primitives from `src/components/ui`, shared presentation in `components/common`, and app chrome in `components/layout`.
 
 ## Backend migration boundary
@@ -33,7 +33,7 @@ The owner requested migration from TanStack Start to **Next.js App Router**. Use
 
 ## Scope and verification
 
-- Preserve the existing fictional demo records and workflows. Do not claim production readiness while migration dependencies or authorization rules remain incomplete.
+- Preserve real user/workspace/business records during schema cleanup. Do not claim production readiness while migration dependencies or authorization rules remain incomplete.
 - AI assists professionals; missing values are not zero and output needs review. Preserve review evidence and never silently overwrite approved values.
 - A draft, opening WhatsApp, and a government submission are different events. Label each accurately.
 - Do not deploy or change live schemas merely to validate local edits.

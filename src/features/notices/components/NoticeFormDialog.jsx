@@ -104,7 +104,7 @@ export default function NoticeFormDialog({ open, onOpenChange, notice, fixedClie
         <DialogHeader>
           <DialogTitle>{notice ? "Edit notice" : "Record FBR notice"}</DialogTitle>
           <DialogDescription>
-            Demonstration records only. The portal tracks notices; it never files anything with FBR.
+            Record notices and prepare response drafts here. FilerFrame does not submit anything to FBR.
           </DialogDescription>
         </DialogHeader>
 

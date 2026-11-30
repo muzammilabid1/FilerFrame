@@ -9,7 +9,7 @@
     --card: 0 0% 100%;
     --card-foreground: 164 19% 17%;
     --popover: 0 0% 100%;
-    --popover-foreground: 215 34% 15%;
+    --popover-foreground: 164 19% 17%;
     --primary: 164 48% 28%;
     --primary-foreground: 0 0% 100%;
     --secondary: 150 11% 92%;
@@ -20,6 +20,18 @@
     --accent-foreground: 164 48% 23%;
     --destructive: 356 70% 50%;
     --destructive-foreground: 0 0% 100%;
+    --success: 153 48% 32%;
+    --success-soft: 151 38% 91%;
+    --success-foreground: 155 48% 24%;
+    --warning: 39 82% 46%;
+    --warning-soft: 43 88% 93%;
+    --warning-foreground: 32 78% 29%;
+    --error: 355 62% 48%;
+    --error-soft: 355 80% 96%;
+    --error-foreground: 355 55% 35%;
+    --info: 196 53% 42%;
+    --info-soft: 194 60% 94%;
+    --info-foreground: 198 52% 30%;
     --border: 150 8% 88%;
     --input: 150 8% 82%;
     --ring: 164 48% 28%;
@@ -59,6 +71,11 @@
     text-rendering: optimizeLegibility;
   }
 
+  :where(a, button, [role="button"]):focus-visible {
+    outline: 2px solid hsl(var(--ring) / 0.8);
+    outline-offset: 2px;
+  }
+
   body {
     @apply bg-background text-foreground font-body;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -75,7 +92,7 @@
 
 @layer components {
   .surface {
-    @apply min-w-0 rounded-[1.45rem] border border-border bg-card;
+    @apply min-w-0 rounded-2xl border border-border bg-card;
     background-image: linear-gradient(145deg, hsl(var(--card)), hsl(150 12% 99%));
     box-shadow:
       0 1px 3px hsl(164 19% 17% / 0.035),
@@ -186,8 +203,31 @@
     transition: background-color 180ms ease;
   }
 
+  .surface table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .surface table thead tr {
+    background-color: hsl(var(--muted) / 0.72);
+  }
+
+  .surface table thead th {
+    color: hsl(var(--muted-foreground));
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.035em;
+  }
+
   .surface table tbody tr:hover {
     background-image: linear-gradient(90deg, hsl(var(--brand-soft) / 0.82), hsl(150 22% 97% / 0.72));
+  }
+
+  .surface .overflow-x-auto,
+  .surface .overflow-auto {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-color: hsl(var(--border)) transparent;
+    scrollbar-width: thin;
   }
 
   .section-card > header {
@@ -269,7 +309,7 @@
 
 @media (max-width: 640px) {
   .surface {
-    border-radius: 1.2rem;
+    border-radius: 1rem;
   }
 
   .page-header {

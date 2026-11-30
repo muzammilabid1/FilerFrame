@@ -4,7 +4,7 @@ FilerFrame is an AI-assisted tax-practice management prototype for Pakistan. Its
 
 ## Current stage
 
-The current application is a self-hostable practice-management prototype. During signup, each owner selects Solo or Firm and names their workspace; both settings can be changed later. New workspaces start without client or case records. Older fictional seed records may remain in workspaces created before this cleanup.
+The current application is a self-hostable practice-management prototype for solo tax lawyers. Signup creates a solo-lawyer workspace, which can be renamed in Settings. New workspaces start without client or case records. Preserve any existing user, workspace and business records during schema cleanup.
 
 New accounts create a solo-lawyer workspace; there is no Solo/Firm selector or practice-type conversion setting. All records are scoped by authenticated workspace membership on the server. Employee accounts, invitations and fine-grained permissions remain future work.
 ## Central workflow

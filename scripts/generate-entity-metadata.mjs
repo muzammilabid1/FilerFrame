@@ -21,7 +21,7 @@ const typeForField = (field) => {
 const businessEntities = entities.filter((entity) => entity.name !== "User");
 const fields = Object.fromEntries(
   businessEntities.map((entity) => [
-    entity.name,
+    entity.name === "DemoClient" ? "Client" : entity.name,
     {
       id: "String",
       created_date: "DateTime",
@@ -31,6 +31,7 @@ const fields = Object.fromEntries(
         Object.entries(entity.properties || {})
           .filter(
             ([name]) =>
+              name !== "demo_mode" &&
               !(entity.name === "ClientLink" && name === "token") &&
               !(entity.name === "Document" && name === "file_url"),
           )
@@ -39,7 +40,12 @@ const fields = Object.fromEntries(
     },
   ]),
 );
-const required = Object.fromEntries(businessEntities.map((entity) => [entity.name, entity.required || []]));
+const required = Object.fromEntries(
+  businessEntities.map((entity) => [
+    entity.name === "DemoClient" ? "Client" : entity.name,
+    entity.required || [],
+  ]),
+);
 const output = path.join(root, "src", "lib", "server", "entity-fields.generated.ts");
 fs.mkdirSync(path.dirname(output), { recursive: true });
 const generated = `// Generated from base44/entities/*.jsonc by scripts/generate-entity-metadata.mjs.\nexport const entityFields = ${JSON.stringify(fields, null, 2)} as const;\nexport const entityRequired = ${JSON.stringify(required, null, 2)} as const;\n`;

@@ -29,7 +29,7 @@ export default function AppTopbar({ onMenu }) {
       <div className="flex min-w-0 items-center gap-3">
         <button
           onClick={onMenu}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border text-slate-600 hover:bg-slate-50 lg:hidden"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border bg-card text-foreground/75 transition-colors hover:bg-brand-soft hover:text-brand-strong lg:hidden"
           aria-label="Open navigation"
         >
           <Menu className="h-4 w-4" />

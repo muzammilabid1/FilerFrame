@@ -13,8 +13,10 @@ import { db, logActivity, useCollection, useInvalidate } from "@/lib/data";
 import { privateFileUrl, uploadPrivateFile } from "@/lib/data/files";
 import { DOC_CATEGORIES, DOC_STATUSES } from "@/features/documents/config/documents";
 import { fmtDate } from "@/lib/format";
+import { usePracticeProfile } from "@/features/workspace/lib/usePracticeProfile";
 
 export default function DocumentsPage() {
+  const { lawyerName } = usePracticeProfile();
   const { data: documents = [] } = useCollection("documents", db.documents);
   const { data: clients = [] } = useCollection("clients", db.clients);
   const { data: cases = [] } = useCollection("cases", db.cases);
@@ -99,7 +101,7 @@ export default function DocumentsPage() {
         doc_type: uploadForm.doc_type || "Supporting document",
         category: uploadForm.category,
         status: "Received",
-        uploaded_by: "Ali Raza (office)",
+        uploaded_by: lawyerName,
         file_uri,
         source_uploaded: true,
         extraction_status: "Not analyzed",

@@ -20,7 +20,7 @@ Use Node.js 20.19 or newer, with npm.
 npm ci
 ```
 
-Create `.env.local` using [.env.example](.env.example). The local backend requires a PostgreSQL `DATABASE_URL`, an `AUTH_SECRET`, and `NEXTAUTH_URL`. Registration, portal verification and password reset email use Nodemailer with Gmail SMTP settings. AI document extraction needs a server-only `OPENAI_API_KEY`. Base44 variables remain for the auth flows that have not yet been migrated.
+Create `.env.local` using [.env.example](.env.example). The local backend requires a PostgreSQL `DATABASE_URL`, an `AUTH_SECRET`, and `NEXTAUTH_URL`. Registration, portal verification and password reset email use Nodemailer with SMTP settings. AI document extraction needs a server-only `GROQ_API_KEY`. Some MFA, OAuth consent and alternate sign-in flows still depend on Base44.
 
 ```powershell
 npm run dev

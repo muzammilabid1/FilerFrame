@@ -1,0 +1,1 @@
+ALTER TABLE "DemoClient" DROP COLUMN "assigned_to";

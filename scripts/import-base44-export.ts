@@ -23,7 +23,6 @@ const targetWorkspaceId: string = workspaceId;
 
 const order = [
   "DemoClient",
-  "DemoProfessional",
   "TaxCase",
   "DocRequest",
   "Document",
@@ -42,6 +41,9 @@ const order = [
 
 type EntityName = (typeof order)[number];
 type ImportRow = Record<string, unknown> & { id: string; workspace_id: string };
+function targetModelName(sourceName: EntityName) {
+  return sourceName === "DemoClient" ? "Client" : sourceName;
+}
 function rowsFrom(value: unknown, modelName: string): unknown[] {
   const rows = Array.isArray(value)
     ? value
@@ -61,7 +63,7 @@ function normalizeRow(row: unknown, modelName: EntityName, workspaceId: string):
     typeof (row as { id?: unknown }).id !== "string"
   )
     throw new Error(`${modelName} export records must be objects with string ids`);
-  const fields = entityFields[modelName] as Record<string, string>;
+  const fields = entityFields[targetModelName(modelName)] as Record<string, string>;
   const output: ImportRow = { id: (row as { id: string }).id, workspace_id: workspaceId };
   for (const [key, value] of Object.entries(row)) {
     if (["id", "workspace_id", "token", "file_uri", "file_url", "created_by", "updated_by"].includes(key))
@@ -76,7 +78,6 @@ function normalizeRow(row: unknown, modelName: EntityName, workspaceId: string):
       output[key] = value;
     }
   }
-  if (fields.demo_mode && !output.demo_mode) output.demo_mode = "firm";
   return output;
 }
 
@@ -118,7 +119,7 @@ async function main() {
 
   await store.transaction(async (tx) => {
     for (const { modelName, rows } of imported) {
-      const table = modelTables[modelName];
+      const table = modelTables[targetModelName(modelName)];
       for (let offset = 0; offset < rows.length; offset += 250) {
         await tx.insertMany(table, rows.slice(offset, offset + 250));
       }

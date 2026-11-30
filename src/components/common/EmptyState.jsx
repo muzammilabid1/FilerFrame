@@ -5,11 +5,11 @@ export default function EmptyState({ icon: Icon = FileQuestion, title, descripti
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-slate-50/50 px-6 py-12 text-center",
+        "flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/55 px-6 py-12 text-center",
         className,
       )}
     >
-      <span className="grid h-11 w-11 place-items-center rounded-xl bg-white text-slate-400 ring-1 ring-border">
+      <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-soft text-brand-strong ring-1 ring-brand/10">
         <Icon className="h-5 w-5" strokeWidth={1.8} />
       </span>
       <p className="mt-3 font-heading text-[14px] font-semibold text-ink">{title}</p>

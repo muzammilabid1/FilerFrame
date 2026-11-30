@@ -62,7 +62,7 @@ export default function AppSidebar({ onNavigate, onClose }) {
         {onClose && (
           <button
             onClick={onClose}
-            className="grid h-9 w-9 place-items-center rounded-xl text-slate-300 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
+            className="grid h-10 w-10 place-items-center rounded-xl text-slate-300 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
             aria-label="Close navigation"
           >
             <X className="h-4 w-4" />

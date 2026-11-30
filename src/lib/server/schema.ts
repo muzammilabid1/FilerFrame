@@ -150,8 +150,8 @@ export const storedFileTable = pgTable(
   ],
 );
 
-export const demoClientTable = pgTable(
-  "DemoClient",
+export const clientTable = pgTable(
+  "Client",
   {
     id: text("id")
       .primaryKey()
@@ -167,7 +167,6 @@ export const demoClientTable = pgTable(
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
     name: text("name").notNull(),
-    demo_mode: text("demo_mode").default("firm"),
     client_type: text("client_type").notNull().default("Individual"),
     profession: text("profession"),
     city: text("city"),
@@ -177,46 +176,12 @@ export const demoClientTable = pgTable(
     email: text("email"),
     ntn: text("ntn"),
     cnic: text("cnic"),
-    assigned_to: text("assigned_to"),
     status: text("status").default("Active"),
     notes: text("notes"),
     tags: jsonb("tags"),
     date_added: date("date_added", { mode: "date" }),
   },
-  (table) => [
-    index("DemoClient_workspace_id_idx").on(table.workspace_id),
-    index("DemoClient_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
-  ],
-);
-
-export const demoProfessionalTable = pgTable(
-  "DemoProfessional",
-  {
-    id: text("id")
-      .primaryKey()
-      .$defaultFn(() => randomUUID())
-      .notNull(),
-    created_date: timestamp("created_date", { precision: 3, withTimezone: false, mode: "date" })
-      .notNull()
-      .defaultNow(),
-    updated_date: timestamp("updated_date", { precision: 3, withTimezone: false, mode: "date" })
-      .notNull()
-      .$defaultFn(() => new Date()),
-    workspace_id: text("workspace_id")
-      .notNull()
-      .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    name: text("name").notNull(),
-    demo_mode: text("demo_mode").default("firm"),
-    role: text("role").notNull(),
-    email: text("email"),
-    initials: text("initials"),
-    focus: text("focus"),
-    status: text("status").default("Active"),
-  },
-  (table) => [
-    index("DemoProfessional_workspace_id_idx").on(table.workspace_id),
-    index("DemoProfessional_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
-  ],
+  (table) => [index("Client_workspace_id_idx").on(table.workspace_id)],
 );
 
 export const financialRecordTable = pgTable(
@@ -235,10 +200,9 @@ export const financialRecordTable = pgTable(
     workspace_id: text("workspace_id")
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    demo_mode: text("demo_mode").default("firm"),
     client_id: text("client_id")
       .notNull()
-      .references(() => demoClientTable.id, { onDelete: "restrict", onUpdate: "cascade" }),
+      .references(() => clientTable.id, { onDelete: "restrict", onUpdate: "cascade" }),
     client_name: text("client_name"),
     tax_year: text("tax_year").notNull(),
     category: text("category"),
@@ -251,7 +215,6 @@ export const financialRecordTable = pgTable(
   (table) => [
     index("FinancialRecord_client_id_idx").on(table.client_id),
     index("FinancialRecord_workspace_id_idx").on(table.workspace_id),
-    index("FinancialRecord_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
   ],
 );
 
@@ -271,7 +234,6 @@ export const firmSettingsTable = pgTable(
     workspace_id: text("workspace_id")
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    demo_mode: text("demo_mode").default("firm"),
     firm_name: text("firm_name").notNull(),
     tagline: text("tagline"),
     address: text("address"),
@@ -282,10 +244,7 @@ export const firmSettingsTable = pgTable(
     default_tax_year: text("default_tax_year"),
     disclaimer: text("disclaimer"),
   },
-  (table) => [
-    index("FirmSettings_workspace_id_idx").on(table.workspace_id),
-    index("FirmSettings_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
-  ],
+  (table) => [index("FirmSettings_workspace_id_idx").on(table.workspace_id)],
 );
 
 export const taxCaseTable = pgTable(
@@ -305,15 +264,13 @@ export const taxCaseTable = pgTable(
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
     case_id: text("case_id"),
-    demo_mode: text("demo_mode").default("firm"),
     client_id: text("client_id")
       .notNull()
-      .references(() => demoClientTable.id, { onDelete: "restrict", onUpdate: "cascade" }),
+      .references(() => clientTable.id, { onDelete: "restrict", onUpdate: "cascade" }),
     client_name: text("client_name"),
     title: text("title").notNull(),
     service_type: text("service_type").notNull(),
     tax_year: text("tax_year"),
-    assigned_to: text("assigned_to"),
     priority: text("priority").default("Medium"),
     start_date: date("start_date", { mode: "date" }),
     due_date: date("due_date", { mode: "date" }),
@@ -326,7 +283,6 @@ export const taxCaseTable = pgTable(
   (table) => [
     index("TaxCase_client_id_idx").on(table.client_id),
     index("TaxCase_workspace_id_idx").on(table.workspace_id),
-    index("TaxCase_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
   ],
 );
 
@@ -346,13 +302,12 @@ export const activityLogTable = pgTable(
     workspace_id: text("workspace_id")
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    demo_mode: text("demo_mode").default("firm"),
     actor: text("actor").notNull(),
     action: text("action").notNull(),
     detail: text("detail"),
     entity_type: text("entity_type"),
     entity_id: text("entity_id"),
-    client_id: text("client_id").references(() => demoClientTable.id, {
+    client_id: text("client_id").references(() => clientTable.id, {
       onDelete: "set null",
       onUpdate: "cascade",
     }),
@@ -364,7 +319,6 @@ export const activityLogTable = pgTable(
     index("ActivityLog_client_id_idx").on(table.client_id),
     index("ActivityLog_case_id_idx").on(table.case_id),
     index("ActivityLog_workspace_id_idx").on(table.workspace_id),
-    index("ActivityLog_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
   ],
 );
 
@@ -384,10 +338,9 @@ export const communicationLogTable = pgTable(
     workspace_id: text("workspace_id")
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    demo_mode: text("demo_mode").default("firm"),
     client_id: text("client_id")
       .notNull()
-      .references(() => demoClientTable.id, { onDelete: "restrict", onUpdate: "cascade" }),
+      .references(() => clientTable.id, { onDelete: "restrict", onUpdate: "cascade" }),
     client_name: text("client_name"),
     case_id: text("case_id").references(() => taxCaseTable.id, { onDelete: "set null", onUpdate: "cascade" }),
     channel: text("channel").default("WhatsApp"),
@@ -402,7 +355,6 @@ export const communicationLogTable = pgTable(
     index("CommunicationLog_client_id_idx").on(table.client_id),
     index("CommunicationLog_case_id_idx").on(table.case_id),
     index("CommunicationLog_workspace_id_idx").on(table.workspace_id),
-    index("CommunicationLog_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
   ],
 );
 
@@ -423,17 +375,15 @@ export const deadlineTable = pgTable(
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
     title: text("title").notNull(),
-    demo_mode: text("demo_mode").default("firm"),
     category: text("category").notNull(),
     date: date("date", { mode: "date" }).notNull(),
-    client_id: text("client_id").references(() => demoClientTable.id, {
+    client_id: text("client_id").references(() => clientTable.id, {
       onDelete: "set null",
       onUpdate: "cascade",
     }),
     client_name: text("client_name"),
     case_id: text("case_id").references(() => taxCaseTable.id, { onDelete: "set null", onUpdate: "cascade" }),
     case_title: text("case_title"),
-    assigned_to: text("assigned_to"),
     kind: text("kind").default("Client specific"),
     notes: text("notes"),
     reminder: boolean("reminder").default(true),
@@ -442,7 +392,6 @@ export const deadlineTable = pgTable(
     index("Deadline_client_id_idx").on(table.client_id),
     index("Deadline_case_id_idx").on(table.case_id),
     index("Deadline_workspace_id_idx").on(table.workspace_id),
-    index("Deadline_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
   ],
 );
 
@@ -463,10 +412,9 @@ export const docRequestTable = pgTable(
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
     title: text("title").notNull(),
-    demo_mode: text("demo_mode").default("firm"),
     client_id: text("client_id")
       .notNull()
-      .references(() => demoClientTable.id, { onDelete: "restrict", onUpdate: "cascade" }),
+      .references(() => clientTable.id, { onDelete: "restrict", onUpdate: "cascade" }),
     client_name: text("client_name"),
     case_id: text("case_id").references(() => taxCaseTable.id, { onDelete: "set null", onUpdate: "cascade" }),
     case_title: text("case_title"),
@@ -482,7 +430,6 @@ export const docRequestTable = pgTable(
     index("DocRequest_client_id_idx").on(table.client_id),
     index("DocRequest_case_id_idx").on(table.case_id),
     index("DocRequest_workspace_id_idx").on(table.workspace_id),
-    index("DocRequest_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
   ],
 );
 
@@ -502,11 +449,10 @@ export const clientLinkTable = pgTable(
     workspace_id: text("workspace_id")
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    demo_mode: text("demo_mode").default("firm"),
     request_id: text("request_id")
       .notNull()
       .references(() => docRequestTable.id, { onDelete: "restrict", onUpdate: "cascade" }),
-    client_id: text("client_id").references(() => demoClientTable.id, {
+    client_id: text("client_id").references(() => clientTable.id, {
       onDelete: "set null",
       onUpdate: "cascade",
     }),
@@ -525,7 +471,6 @@ export const clientLinkTable = pgTable(
     index("ClientLink_case_id_idx").on(table.case_id),
     index("ClientLink_request_id_idx").on(table.request_id),
     index("ClientLink_workspace_id_idx").on(table.workspace_id),
-    index("ClientLink_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
     uniqueIndex("ClientLink_token_hash_key").on(table.token_hash),
   ],
 );
@@ -572,10 +517,9 @@ export const documentTable = pgTable(
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
     name: text("name").notNull(),
     filename: text("filename"),
-    demo_mode: text("demo_mode").default("firm"),
     client_id: text("client_id")
       .notNull()
-      .references(() => demoClientTable.id, { onDelete: "restrict", onUpdate: "cascade" }),
+      .references(() => clientTable.id, { onDelete: "restrict", onUpdate: "cascade" }),
     client_name: text("client_name"),
     case_id: text("case_id").references(() => taxCaseTable.id, { onDelete: "set null", onUpdate: "cascade" }),
     request_id: text("request_id").references(() => docRequestTable.id, {
@@ -611,7 +555,6 @@ export const documentTable = pgTable(
     index("Document_request_id_idx").on(table.request_id),
     index("Document_file_uri_idx").on(table.file_uri),
     index("Document_workspace_id_idx").on(table.workspace_id),
-    index("Document_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
   ],
 );
 
@@ -631,10 +574,9 @@ export const fbrNoticeTable = pgTable(
     workspace_id: text("workspace_id")
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    demo_mode: text("demo_mode").default("firm"),
     client_id: text("client_id")
       .notNull()
-      .references(() => demoClientTable.id, { onDelete: "restrict", onUpdate: "cascade" }),
+      .references(() => clientTable.id, { onDelete: "restrict", onUpdate: "cascade" }),
     client_name: text("client_name"),
     case_id: text("case_id").references(() => taxCaseTable.id, { onDelete: "set null", onUpdate: "cascade" }),
     notice_type: text("notice_type").notNull(),
@@ -643,7 +585,6 @@ export const fbrNoticeTable = pgTable(
     tax_year: text("tax_year"),
     issue_date: date("issue_date", { mode: "date" }),
     response_deadline: date("response_deadline", { mode: "date" }),
-    assigned_to: text("assigned_to"),
     status: text("status").notNull().default("New"),
     summary: text("summary"),
     draft_response: text("draft_response"),
@@ -654,7 +595,6 @@ export const fbrNoticeTable = pgTable(
     index("FbrNotice_client_id_idx").on(table.client_id),
     index("FbrNotice_case_id_idx").on(table.case_id),
     index("FbrNotice_workspace_id_idx").on(table.workspace_id),
-    index("FbrNotice_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
   ],
 );
 
@@ -674,7 +614,6 @@ export const portalAccessLogTable = pgTable(
     workspace_id: text("workspace_id")
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    demo_mode: text("demo_mode").default("firm"),
     token_hash: text("token_hash"),
     request_id: text("request_id").references(() => docRequestTable.id, {
       onDelete: "set null",
@@ -689,7 +628,6 @@ export const portalAccessLogTable = pgTable(
   (table) => [
     index("PortalAccessLog_request_id_idx").on(table.request_id),
     index("PortalAccessLog_workspace_id_idx").on(table.workspace_id),
-    index("PortalAccessLog_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
   ],
 );
 
@@ -709,10 +647,9 @@ export const reconciliationTable = pgTable(
     workspace_id: text("workspace_id")
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    demo_mode: text("demo_mode").default("firm"),
     client_id: text("client_id")
       .notNull()
-      .references(() => demoClientTable.id, { onDelete: "restrict", onUpdate: "cascade" }),
+      .references(() => clientTable.id, { onDelete: "restrict", onUpdate: "cascade" }),
     client_name: text("client_name"),
     case_id: text("case_id").references(() => taxCaseTable.id, { onDelete: "set null", onUpdate: "cascade" }),
     tax_year: text("tax_year").notNull(),
@@ -730,7 +667,6 @@ export const reconciliationTable = pgTable(
     index("Reconciliation_client_id_idx").on(table.client_id),
     index("Reconciliation_case_id_idx").on(table.case_id),
     index("Reconciliation_workspace_id_idx").on(table.workspace_id),
-    index("Reconciliation_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
   ],
 );
 
@@ -750,11 +686,10 @@ export const reminderLogTable = pgTable(
     workspace_id: text("workspace_id")
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    demo_mode: text("demo_mode").default("firm"),
     reminder_key: text("reminder_key").notNull(),
     occurrence: text("occurrence").notNull(),
     action: text("action").notNull().default("Follow-up logged"),
-    client_id: text("client_id").references(() => demoClientTable.id, {
+    client_id: text("client_id").references(() => clientTable.id, {
       onDelete: "set null",
       onUpdate: "cascade",
     }),
@@ -775,7 +710,6 @@ export const reminderLogTable = pgTable(
     index("ReminderLog_case_id_idx").on(table.case_id),
     index("ReminderLog_request_id_idx").on(table.request_id),
     index("ReminderLog_workspace_id_idx").on(table.workspace_id),
-    index("ReminderLog_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
   ],
 );
 
@@ -796,16 +730,14 @@ export const taskTable = pgTable(
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
     title: text("title").notNull(),
-    demo_mode: text("demo_mode").default("firm"),
     description: text("description"),
-    client_id: text("client_id").references(() => demoClientTable.id, {
+    client_id: text("client_id").references(() => clientTable.id, {
       onDelete: "set null",
       onUpdate: "cascade",
     }),
     client_name: text("client_name"),
     case_id: text("case_id").references(() => taxCaseTable.id, { onDelete: "set null", onUpdate: "cascade" }),
     case_title: text("case_title"),
-    assigned_to: text("assigned_to"),
     priority: text("priority").default("Medium"),
     due_date: date("due_date", { mode: "date" }),
     status: text("status").notNull().default("To Do"),
@@ -815,7 +747,6 @@ export const taskTable = pgTable(
     index("Task_client_id_idx").on(table.client_id),
     index("Task_case_id_idx").on(table.case_id),
     index("Task_workspace_id_idx").on(table.workspace_id),
-    index("Task_workspace_id_demo_mode_idx").on(table.workspace_id, table.demo_mode),
   ],
 );
 
@@ -830,8 +761,7 @@ export const modelTables = {
   ClientLink: clientLinkTable,
   CommunicationLog: communicationLogTable,
   Deadline: deadlineTable,
-  DemoClient: demoClientTable,
-  DemoProfessional: demoProfessionalTable,
+  Client: clientTable,
   DocRequest: docRequestTable,
   Document: documentTable,
   FbrNotice: fbrNoticeTable,
@@ -845,8 +775,7 @@ export const modelTables = {
 } as const;
 
 export const resourceTables = {
-  clients: demoClientTable,
-  professionals: demoProfessionalTable,
+  clients: clientTable,
   cases: taxCaseTable,
   tasks: taskTable,
   requests: docRequestTable,

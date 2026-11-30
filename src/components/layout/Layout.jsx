@@ -26,7 +26,7 @@ export default function Layout({ children }) {
             role="dialog"
             aria-modal="true"
             aria-label="Practice navigation"
-            className="absolute inset-y-0 left-0 w-[min(86vw,320px)] animate-rise border-r border-emerald-950/20 bg-gradient-to-b from-[#286f5b] via-[#225f4f] to-[#1c5547] shadow-2xl"
+            className="absolute inset-y-0 left-0 w-[min(78vw,280px)] animate-rise border-r border-emerald-950/20 bg-gradient-to-b from-[#286f5b] via-[#225f4f] to-[#1c5547] shadow-2xl"
           >
             <AppSidebar onNavigate={() => setMobileOpen(false)} onClose={() => setMobileOpen(false)} />
           </div>

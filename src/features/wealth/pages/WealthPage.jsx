@@ -14,13 +14,13 @@ import { fmtDate, pkr } from "@/lib/format";
 const blank = {
   client_id: "",
   tax_year: "2026",
-  opening_assets: 2000000,
-  opening_liabilities: 0,
-  closing_assets: 2500000,
-  closing_liabilities: 0,
-  reported_income: 950000,
-  personal_expenses: 600000,
-  adjustments: [{ label: "Gift received (documented)", amount: 0, note: "" }],
+  opening_assets: "",
+  opening_liabilities: "",
+  closing_assets: "",
+  closing_liabilities: "",
+  reported_income: "",
+  personal_expenses: "",
+  adjustments: [],
   explanation: "",
 };
 
@@ -64,6 +64,18 @@ export default function WealthPage() {
   const save = async () => {
     if (!form.client_id) {
       toast.error("Select a client first");
+      return;
+    }
+    const amountFields = [
+      "opening_assets",
+      "opening_liabilities",
+      "closing_assets",
+      "closing_liabilities",
+      "reported_income",
+      "personal_expenses",
+    ];
+    if (amountFields.some((field) => form[field] === "" || !Number.isFinite(Number(form[field])))) {
+      toast.error("Enter each wealth and income figure; use 0 when a figure is genuinely zero.");
       return;
     }
     setSaving(true);
@@ -146,9 +158,8 @@ export default function WealthPage() {
       <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-3">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
         <p className="text-[11.5px] leading-relaxed text-sky-900">
-          <span className="font-semibold">Demonstration model.</span> The arithmetic below is real, but it is
-          a simplified worksheet — not an officially verified FBR wealth reconciliation and not a substitute
-          for professional judgement.
+          <span className="font-semibold">Simplified worksheet.</span> The arithmetic below is not an
+          officially verified FBR wealth reconciliation and is not a substitute for professional judgement.
         </p>
       </div>
 
@@ -329,7 +340,7 @@ export default function WealthPage() {
             </div>
           </SectionCard>
 
-          <SectionCard title="Saved worksheets" subtitle="Demonstration records" bodyClassName="p-0">
+          <SectionCard title="Saved worksheets" subtitle="Saved client worksheets" bodyClassName="p-0">
             {reconciliations.length ? (
               <ul className="divide-y divide-border">
                 {reconciliations.map((record) => (

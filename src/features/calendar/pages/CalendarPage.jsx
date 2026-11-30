@@ -133,7 +133,7 @@ export default function CalendarPage() {
       <PageHeader
         meta="Compliance calendar"
         title="Deadlines"
-        description="Statutory, client and internal dates in one calendar. Demonstration entries only — confirm real dates with current law."
+        description="Track statutory, client and internal dates in one calendar. Confirm statutory due dates against current law."
       >
         <div className="flex rounded-lg border border-border bg-white p-0.5">
           {["month", "week"].map((option) => (

@@ -1,14 +1,14 @@
 import { cn } from "@/lib/utils";
 
 export const inputClass =
-  "h-10 w-full rounded-xl border border-input bg-white/95 px-3.5 text-[13px] text-ink shadow-sm shadow-slate-900/[0.025] transition-all duration-200 placeholder:text-slate-400 focus:border-brand/55 focus:outline-none focus:ring-4 focus:ring-brand/10 focus:shadow-md disabled:bg-slate-50 disabled:text-slate-500";
+  "h-10 w-full rounded-xl border border-input bg-card px-3.5 text-[13px] text-foreground shadow-sm transition-colors duration-200 placeholder:text-muted-foreground focus:border-brand/55 focus:outline-none focus:ring-4 focus:ring-brand/10 disabled:bg-muted disabled:text-muted-foreground";
 
 export const textareaClass = cn(inputClass, "h-auto min-h-[78px] resize-y py-2 leading-relaxed");
 
 export default function FormField({ label, children, hint, className, required }) {
   return (
     <label className={cn("block", className)}>
-      <span className="mb-1.5 flex items-center gap-1 text-[11.5px] font-medium text-slate-600">
+      <span className="mb-1.5 flex items-center gap-1 text-[12px] font-medium text-foreground/80">
         {label}
         {required && <span className="text-rose-500">*</span>}
       </span>

@@ -29,9 +29,6 @@
     "tax_year": {
       "type": "string"
     },
-    "assigned_to": {
-      "type": "string"
-    },
     "priority": {
       "type": "string",
       "enum": [

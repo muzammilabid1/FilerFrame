@@ -10,7 +10,7 @@ import {
 import {
   activityLogTable,
   clientLinkTable,
-  demoClientTable,
+  clientTable,
   docRequestTable,
   documentTable,
   portalAccessLogTable,
@@ -132,7 +132,7 @@ async function openPortal(token: string, options: PortalOpenOptions = {}): Promi
       ? null
       : store.selectOne(workspaceTable, { where: { id: link.workspace_id } }),
     request.client_id
-      ? store.selectOne(demoClientTable, {
+      ? store.selectOne(clientTable, {
           where: { id: request.client_id, workspace_id: link.workspace_id },
           select: options.includeData === false ? { email: true } : undefined,
         })
@@ -512,7 +512,7 @@ export async function createClientPortalLink(workspaceId: string, requestId: str
   if (!request) throw new ApiError("This request could not be found.", 404);
   if (!request.client_id)
     throw new ApiError("Add a client with an email address before creating a portal link.", 400);
-  const client = await store.selectOne(demoClientTable, {
+  const client = await store.selectOne(clientTable, {
     where: { id: request.client_id, workspace_id: workspaceId },
     select: { email: true },
   });

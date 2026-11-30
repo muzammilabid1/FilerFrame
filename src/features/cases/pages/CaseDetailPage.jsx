@@ -162,7 +162,7 @@ export default function CaseDetailPage() {
         <select
           value={status}
           onChange={(event) => persistStatus(event.target.value)}
-          className={`${inputClass} h-9 w-[175px] text-[12.5px]`}
+          className={`${inputClass} h-10 w-full text-[12.5px] sm:w-[175px]`}
         >
           {CASE_STATUSES.map((item) => (
             <option key={item}>{item}</option>

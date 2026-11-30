@@ -9,6 +9,7 @@ npm-debug.log*
 
 node_modules
 .next/
+*.tsbuildinfo
 data/private-uploads/
 out/
 .migration-backup/

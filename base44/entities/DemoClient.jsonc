@@ -50,10 +50,6 @@
       "type": "string",
       "description": "Masked fictional CNIC"
     },
-    "assigned_to": {
-      "type": "string",
-      "description": "Assigned demo professional"
-    },
     "status": {
       "type": "string",
       "enum": [

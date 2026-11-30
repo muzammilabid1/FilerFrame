@@ -10,6 +10,7 @@ import { db, logActivity, useInvalidate } from "@/lib/data";
 import { serviceTemplate } from "@/features/cases/config/services";
 import RequestBuilderDialog from "@/features/requests/components/RequestBuilderDialog";
 import { cn } from "@/lib/utils";
+import { usePracticeProfile } from "@/features/workspace/lib/usePracticeProfile";
 
 const NEXT_STATUS = {
   Missing: "Requested",
@@ -18,6 +19,7 @@ const NEXT_STATUS = {
 };
 
 export default function RequirementsEditor({ caseRecord }) {
+  const { lawyerName } = usePracticeProfile();
   const invalidate = useInvalidate();
   const [newLabel, setNewLabel] = useState("");
   const [newKind, setNewKind] = useState("document");
@@ -40,7 +42,7 @@ export default function RequirementsEditor({ caseRecord }) {
       progress: nextChecklist.length ? Math.round((received / nextChecklist.length) * 100) : 0,
     });
     await logActivity({
-      actor: "Ali Raza",
+      actor: lawyerName,
       action: message,
       detail: caseRecord.title,
       entity_type: "case",

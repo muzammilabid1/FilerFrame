@@ -2,7 +2,7 @@ import "@/index.css";
 import Providers from "@/app/providers";
 
 export const metadata = {
-  title: { default: "FilerFrame — Tax Practice Demonstration", template: "%s | FilerFrame" },
+  title: { default: "FilerFrame — Tax Practice Management", template: "%s | FilerFrame" },
   description: "A workspace for tax professionals to manage clients, cases, documents and deadlines.",
   robots: { index: false, follow: false },
 };

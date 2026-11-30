@@ -8,5 +8,3 @@ for (const [source, destination] of [
   ["src/features/cases/lib/checklist-rules.js", "base44/shared/checklist-rules.js"],
 ])
   fs.writeFileSync(destination, generated + fs.readFileSync(source, "utf8"));
-const demo = fs.readFileSync("src/features/demo/lib/demo-definitions.js", "utf8");
-fs.writeFileSync("base44/shared/demo.js", generated + demo);

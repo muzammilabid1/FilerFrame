@@ -159,3 +159,11 @@ npm run db:generate
 6. Keep `docs/FEATURE_STATUS.md` and this handoff aligned with observed code and verification. Clearly label mocked tests, local database checks, and live provider checks separately.
 
 Preserve existing client, case and workflow records. Feedback interview data is explicitly removed by migration 0001 as requested. Do not deploy or change live Base44 data during local cleanup.
+
+## Solo-only schema cleanup — 23 November 2026
+
+- Renamed the active PostgreSQL table and Drizzle model from `DemoClient` to `Client`. Migration `0011_rename_demo_client_to_client.sql` was applied to the local database and preserves existing client IDs and rows. The local table contains one client row after the rename.
+- Kept `base44/entities/DemoClient.jsonc` and the export importer’s `DemoClient` input mapping only for compatibility with a future Base44 export. The importer writes those rows into `Client`.
+- Removed active `demo_mode` columns, the unused `DemoProfessional` table, and unused `assigned_to` columns from client, case, deadline, notice, and task records through migrations. Old Base44 entity definitions and historical migrations still show old names; they are not the active Next.js schema.
+- Removed demo-only labels/sample financial defaults from user-facing screens and replaced hard-coded `Ali Raza` actor values with the signed-in practice owner’s name.
+- The app is still not production-ready: MFA/OAuth consent and alternate sign-in paths retain Base44 dependencies; production email delivery, persistent cloud file storage/backups, live AI integration, deployment security and full authorization/feature verification still need work. See `docs/FEATURE_STATUS.md` and `docs/INDEPENDENT_MIGRATION.md`.

@@ -69,7 +69,7 @@ export const authOptions: NextAuthOptions = {
         select: { id: true },
       }));
     },
-    async jwt({ token, user, account }) {
+    async jwt({ token, user, account, trigger }) {
       if (user) {
         if (account?.provider === "google" && user.email) {
           const localUser = await store.selectOne(userTable, {
@@ -82,21 +82,30 @@ export const authOptions: NextAuthOptions = {
               })
             : null;
           if (!localUser || !membership) return token;
+          token.name = localUser.name;
           token.userId = localUser.id;
           token.workspaceId = membership.workspace_id;
           token.workspaceRole = membership.role;
           token.sessionVersion = localUser.session_version;
         } else {
+          token.name = user.name;
           token.userId = user.id;
           token.workspaceId = (user as typeof user & { workspaceId: string }).workspaceId;
           token.workspaceRole = (user as typeof user & { role: string }).role;
           token.sessionVersion = (user as typeof user & { sessionVersion: number }).sessionVersion;
         }
+      } else if (trigger === "update" && token.userId) {
+        const currentUser = await store.selectOne(userTable, {
+          where: { id: String(token.userId) },
+          select: { name: true },
+        });
+        if (currentUser) token.name = currentUser.name;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
+        session.user.name = typeof token.name === "string" ? token.name : null;
         session.user.id = String(token.userId ?? token.sub ?? "");
         session.user.workspaceId = String(token.workspaceId ?? "");
         session.user.workspaceRole = String(token.workspaceRole ?? "");

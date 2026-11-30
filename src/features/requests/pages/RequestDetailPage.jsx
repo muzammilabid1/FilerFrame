@@ -331,7 +331,7 @@ export default function RequestDetailPage() {
               <EmptyState
                 icon={Inbox}
                 title="Nothing submitted yet"
-                description="Open the client preview to upload sample files."
+                description="Open the client preview to review the request and upload documents."
               />
             )}
           </SectionCard>

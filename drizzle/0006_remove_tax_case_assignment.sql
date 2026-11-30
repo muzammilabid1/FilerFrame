@@ -1,0 +1,1 @@
+ALTER TABLE "TaxCase" DROP COLUMN "assigned_to";

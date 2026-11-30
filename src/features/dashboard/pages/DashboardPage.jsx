@@ -57,7 +57,7 @@ export default function DashboardPage() {
   const { data: deadlines = [] } = useCollection("deadlines", db.deadlines);
   const { data: activity = [] } = useCollection("activity", db.activity);
   const navigate = useRouter();
-  const { isSolo, lawyerFirstName } = usePracticeProfile();
+  const { lawyerFirstName, practiceName } = usePracticeProfile();
   const calendarEntries = useMemo(() => buildCalendarEntries({ deadlines, cases }), [deadlines, cases]);
 
   const [clientOpen, setClientOpen] = useState(false);
@@ -158,7 +158,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        meta={<>{isSolo ? "Solo practice" : "Firm practice"}</>}
+        meta={practiceName}
         title={`Good afternoon, ${lawyerFirstName}`}
         description={`${today} · Your solo practice overview.`}
         artwork={<PracticeIllustration />}
@@ -339,7 +339,7 @@ export default function DashboardPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <SectionCard
-          className={isSolo ? "lg:col-span-3" : "lg:col-span-2"}
+          className="lg:col-span-3"
           title="Recent activity"
           subtitle="Documents, cases, tasks and client updates"
           action={
