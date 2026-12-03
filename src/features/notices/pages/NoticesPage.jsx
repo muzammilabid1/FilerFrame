@@ -30,7 +30,7 @@ const draftOutline = (notice, practiceName) =>
     `   Reference: ${notice.reference || "—"}`,
     `   Issuing authority: ${notice.authority || "—"}`,
     `   Tax year: ${notice.tax_year}`,
-    `   Issued: ${fmtDate(notice.issue_date)} · Response due: ${fmtDate(notice.response_deadline)}`,
+    `   Client received: ${fmtDate(notice.client_received_date)} · Issued: ${fmtDate(notice.issue_date)} · Response due: ${fmtDate(notice.response_deadline)}`,
     "",
     "2. Department's query (as recorded)",
     `   ${notice.summary || "Summarise the department's query here."}`,
@@ -90,7 +90,15 @@ export default function NoticesPage() {
             .some((value) => value.toLowerCase().includes(term));
         return matchesTerm && (status === "All" || notice.status === status);
       })
-      .sort((a, b) => new Date(a.response_deadline || 0) - new Date(b.response_deadline || 0));
+      .sort((a, b) => {
+        const aDeadline = a.response_deadline
+          ? new Date(a.response_deadline).getTime()
+          : Number.MAX_SAFE_INTEGER;
+        const bDeadline = b.response_deadline
+          ? new Date(b.response_deadline).getTime()
+          : Number.MAX_SAFE_INTEGER;
+        return aDeadline - bDeadline;
+      });
   }, [notices, search, status]);
 
   const stats = useMemo(
@@ -139,6 +147,11 @@ export default function NoticesPage() {
           <Plus className="h-4 w-4" /> Record notice
         </Button>
       </PageHeader>
+
+      <p className="mb-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-[12px] leading-relaxed text-sky-900">
+        This page helps your practice track notices and response work. It does not prepare a legally verified
+        response or submit anything to FBR.
+      </p>
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard icon={FileWarning} label="Open notices" value={stats.open} hint="Awaiting closure" />
@@ -194,16 +207,23 @@ export default function NoticesPage() {
           <table className="hidden w-full md:table">
             <thead>
               <tr className="border-b border-border bg-slate-50/60 text-left">
-                {["Client / notice", "Reference", "Tax year", "Issued", "Response due", "Status", ""].map(
-                  (heading) => (
-                    <th
-                      key={heading}
-                      className="px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-slate-500"
-                    >
-                      {heading}
-                    </th>
-                  ),
-                )}
+                {[
+                  "Client / notice",
+                  "Reference",
+                  "Tax year",
+                  "Received",
+                  "Issued",
+                  "Response due",
+                  "Status",
+                  "",
+                ].map((heading) => (
+                  <th
+                    key={heading}
+                    className="px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-slate-500"
+                  >
+                    {heading}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -224,6 +244,9 @@ export default function NoticesPage() {
                   </td>
                   <td className="px-4 py-3 text-[11.5px] text-slate-600">{notice.reference || "—"}</td>
                   <td className="px-4 py-3 text-[11.5px] text-slate-600">{notice.tax_year}</td>
+                  <td className="px-4 py-3 text-[11.5px] text-muted-foreground">
+                    {fmtDate(notice.client_received_date)}
+                  </td>
                   <td className="px-4 py-3 text-[11.5px] text-muted-foreground">
                     {fmtDate(notice.issue_date)}
                   </td>
@@ -304,6 +327,7 @@ export default function NoticesPage() {
                 <div className="grid gap-3 sm:grid-cols-3">
                   {[
                     ["Issuing authority", active.authority],
+                    ["Client received", fmtDate(active.client_received_date)],
                     ["Issue date", fmtDate(active.issue_date)],
                     ["Response deadline", fmtDate(active.response_deadline)],
                     ["Related case", cases.find((item) => item.id === active.case_id)?.case_id || "—"],

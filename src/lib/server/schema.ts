@@ -137,6 +137,7 @@ export const storedFileTable = pgTable(
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade", onUpdate: "cascade" }),
     object_key: text("object_key").notNull(),
+    storage_provider: text("storage_provider").notNull().default("local"),
     file_name: text("file_name").notNull(),
     content_type: text("content_type").notNull(),
     size: integer("size").notNull(),
@@ -209,7 +210,7 @@ export const financialRecordTable = pgTable(
     label: text("label").notNull(),
     amount: doublePrecision("amount").default(0),
     detail: text("detail"),
-    confirmed: boolean("confirmed").default(true),
+    confirmed: boolean("confirmed").default(false),
     source: text("source"),
   },
   (table) => [
@@ -548,6 +549,11 @@ export const documentTable = pgTable(
     accepted_by: text("accepted_by"),
     accepted_at: timestamp("accepted_at", { precision: 3, withTimezone: false, mode: "date" }),
     extracted_fields: jsonb("extracted_fields"),
+    deleted_at: timestamp("deleted_at", { precision: 3, withTimezone: false, mode: "date" }),
+    deleted_by: text("deleted_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
   },
   (table) => [
     index("Document_client_id_idx").on(table.client_id),
@@ -555,6 +561,7 @@ export const documentTable = pgTable(
     index("Document_request_id_idx").on(table.request_id),
     index("Document_file_uri_idx").on(table.file_uri),
     index("Document_workspace_id_idx").on(table.workspace_id),
+    index("Document_workspace_deleted_at_idx").on(table.workspace_id, table.deleted_at),
   ],
 );
 
@@ -583,6 +590,7 @@ export const fbrNoticeTable = pgTable(
     reference: text("reference"),
     authority: text("authority"),
     tax_year: text("tax_year"),
+    client_received_date: date("client_received_date", { mode: "date" }),
     issue_date: date("issue_date", { mode: "date" }),
     response_deadline: date("response_deadline", { mode: "date" }),
     status: text("status").notNull().default("New"),
@@ -629,6 +637,22 @@ export const portalAccessLogTable = pgTable(
     index("PortalAccessLog_request_id_idx").on(table.request_id),
     index("PortalAccessLog_workspace_id_idx").on(table.workspace_id),
   ],
+);
+
+export const portalRateLimitTable = pgTable(
+  "PortalRateLimit",
+  {
+    key_hash: text("key_hash").primaryKey(),
+    window_started_at: timestamp("window_started_at", {
+      precision: 3,
+      withTimezone: false,
+      mode: "date",
+    }).notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    blocked_until: timestamp("blocked_until", { precision: 3, withTimezone: false, mode: "date" }),
+    expires_at: timestamp("expires_at", { precision: 3, withTimezone: false, mode: "date" }).notNull(),
+  },
+  (table) => [index("PortalRateLimit_expires_at_idx").on(table.expires_at)],
 );
 
 export const reconciliationTable = pgTable(
@@ -768,6 +792,7 @@ export const modelTables = {
   FinancialRecord: financialRecordTable,
   FirmSettings: firmSettingsTable,
   PortalAccessLog: portalAccessLogTable,
+  PortalRateLimit: portalRateLimitTable,
   Reconciliation: reconciliationTable,
   ReminderLog: reminderLogTable,
   Task: taskTable,

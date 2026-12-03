@@ -15,7 +15,7 @@ import { fmtDate } from "@/lib/format";
 
 const LINK_DAYS = 7;
 
-export default function ClientLinkCard({ request, client, linkedCase }) {
+export default function ClientLinkCard({ request, client, linkedCase, language = "English" }) {
   const { practiceName, lawyerName } = usePracticeProfile();
   const queryClient = useQueryClient();
   const createLink = createClientLink;
@@ -69,6 +69,7 @@ export default function ClientLinkCard({ request, client, linkedCase }) {
       request,
       practiceName,
       serviceLabel: linkedCase?.service_type || request.case_title,
+      language,
       portalLink: url,
     });
     if (!openWhatsApp(client?.whatsapp || client?.phone, message)) {
@@ -81,6 +82,7 @@ export default function ClientLinkCard({ request, client, linkedCase }) {
       clientName: request.client_name,
       caseId: request.case_id,
       messageType: "Document request",
+      language,
       message,
       status: "WhatsApp opened",
     });

@@ -2,6 +2,7 @@ import { ApiError } from "@/lib/server/entity-service";
 import { documentTable } from "@/lib/server/schema";
 import { readPrivateFile } from "@/lib/server/private-storage";
 import { store } from "@/lib/server/store";
+import { emptyExtractionMessage } from "@/features/ai-reader/lib/extraction-messages";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 const outputSchema = {
   type: "object",
@@ -139,7 +140,7 @@ async function readPdfText(bytes: Uint8Array) {
 
 export async function extractStoredDocument(workspaceId: string, documentId: string) {
   const doc = await store.selectOne(documentTable, {
-    where: { id: documentId, workspace_id: workspaceId },
+    where: { id: documentId, workspace_id: workspaceId, deleted_at: null },
     select: { id: true, name: true, doc_type: true, file_uri: true },
   });
   if (!doc) throw new ApiError("This document could not be found.", 404);
@@ -190,40 +191,31 @@ export async function extractStoredDocument(workspaceId: string, documentId: str
     ];
   }
   const model = process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
-  let result = await requestGroqResult(apiKeys, model, content);
-  let rawFields: Array<Record<string, unknown>> = Array.isArray(result.fields) ? result.fields : [];
-  if (rawFields.length === 0) {
-    result = await requestGroqResult(apiKeys, model, [
-      ...content,
-      {
-        type: "text",
-        text: "Re-check the document. It may be an unfamiliar tax or financial document. Extract every clearly visible printed label and value. Set unsupported=true only if the content is blank, unreadable, or has no tax or financial information. Never guess. If it is readable but there are no extractable values, return an empty fields array.",
-      },
-    ]);
-    rawFields = Array.isArray(result.fields) ? result.fields : [];
-  }
-  if (rawFields.length === 0)
+  const result = await requestGroqResult(apiKeys, model, content);
+  const rawFields: Array<Record<string, unknown>> = Array.isArray(result.fields) ? result.fields : [];
+  const validFields = rawFields.filter(
+    (field) => field && typeof field.label === "string" && field.label.trim(),
+  );
+  if (validFields.length === 0) {
     throw new ApiError(
-      "AI could not identify any extractable values in this readable document. Try a clearer copy or upload its pages as images.",
+      emptyExtractionMessage({
+        unsupported: result.unsupported === true,
+      }),
       422,
     );
-  const fields = rawFields
-    .filter(
-      (field: Record<string, unknown>) => field && typeof field.label === "string" && field.label.trim(),
-    )
-    .slice(0, 40)
-    .map((field: Record<string, unknown>) => ({
-      label: String(field.label).trim().slice(0, 80),
-      value: String(field.value ?? "")
-        .trim()
-        .slice(0, 300),
-      confidence: ["High", "Medium", "Low"].includes(String(field.confidence))
-        ? String(field.confidence)
-        : "Low",
-      source_page: String(field.source_page || "")
-        .trim()
-        .slice(0, 60),
-    }));
+  }
+  const fields = validFields.slice(0, 40).map((field: Record<string, unknown>) => ({
+    label: String(field.label).trim().slice(0, 80),
+    value: String(field.value ?? "")
+      .trim()
+      .slice(0, 300),
+    confidence: ["High", "Medium", "Low"].includes(String(field.confidence))
+      ? String(field.confidence)
+      : "Low",
+    source_page: String(field.source_page || "")
+      .trim()
+      .slice(0, 60),
+  }));
   return {
     ok: true,
     method: "Live AI",

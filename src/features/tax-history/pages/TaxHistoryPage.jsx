@@ -8,23 +8,29 @@ import SectionCard from "@/components/common/SectionCard";
 import EmptyState from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
 import { inputClass } from "@/components/common/FormField";
-import { db, useCollection } from "@/lib/data";
+import { db, logActivity, useCollection, useInvalidate } from "@/lib/data";
 import { fmtDate, pkr } from "@/lib/format";
+import { financialReviewForClient } from "@/lib/financial-review";
+import { usePracticeProfile } from "@/features/workspace/lib/usePracticeProfile";
 
 export default function TaxHistoryPage() {
+  const { lawyerName } = usePracticeProfile();
   const { data: clients = [] } = useCollection("clients", db.clients);
   const { data: financials = [] } = useCollection("financials", db.financials);
   const { data: documents = [] } = useCollection("documents", db.documents);
   const { data: cases = [] } = useCollection("cases", db.cases);
   const [clientId, setClientId] = useState("");
   const [copied, setCopied] = useState(false);
+  const [confirmingId, setConfirmingId] = useState("");
+  const invalidate = useInvalidate();
 
   const activeId = clientId || clients[0]?.id || "";
   const client = clients.find((item) => item.id === activeId);
-  const records = useMemo(
-    () => financials.filter((record) => record.client_id === activeId),
-    [financials, activeId],
-  );
+  const {
+    confirmedRecords: records,
+    unconfirmedRecords,
+    unconfirmedCount,
+  } = useMemo(() => financialReviewForClient(financials, activeId), [financials, activeId]);
   const years = useMemo(
     () => Array.from(new Set(records.map((record) => record.tax_year))).sort(),
     [records],
@@ -76,6 +82,33 @@ export default function TaxHistoryPage() {
     toast.success("Questions copied for the client request");
   };
 
+  const confirmFinancialRecord = async (record) => {
+    setConfirmingId(record.id);
+    try {
+      await db.financials.update(record.id, { confirmed: true });
+      invalidate(["financials", "activity"]);
+      try {
+        await logActivity({
+          action: "Financial record confirmed",
+          detail: `${record.label} · TY ${record.tax_year} · ${pkr(record.amount)}`,
+          entity_type: "financial",
+          entity_id: record.id,
+          client_id: record.client_id,
+          client_name: record.client_name || client?.name,
+        });
+      } catch {
+        toast.error("The value was confirmed, but its activity entry could not be saved.");
+        return;
+      }
+      invalidate(["activity"]);
+      toast.success("Financial record confirmed and added to tax history");
+    } catch (error) {
+      toast.error(error.message || "Financial record could not be confirmed");
+    } finally {
+      setConfirmingId("");
+    }
+  };
+
   const priorDocuments = documents
     .filter((doc) => doc.client_id === activeId)
     .sort((a, b) => new Date(a.created_date) - new Date(b.created_date))
@@ -104,15 +137,64 @@ export default function TaxHistoryPage() {
         </select>
       </PageHeader>
 
+      {unconfirmedRecords.length > 0 && (
+        <SectionCard
+          title="Records to review"
+          subtitle="Check each figure against its source before confirming it. Confirmed values appear in reports and tax history."
+          className="mb-4"
+        >
+          <ul className="space-y-2">
+            {unconfirmedRecords.map((record) => (
+              <li
+                key={record.id}
+                className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50/60 p-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-[12.5px] font-semibold text-ink">{record.label}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-600">
+                    {record.category || "Other"} · TY {record.tax_year} · {pkr(record.amount)}
+                    {record.detail ? ` · ${record.detail}` : ""}
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={confirmingId === record.id}
+                  onClick={() => confirmFinancialRecord(record)}
+                  className="shrink-0 border-amber-300 bg-white text-[11.5px]"
+                >
+                  {confirmingId === record.id ? "Saving…" : "Mark confirmed"}
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-[11px] leading-relaxed text-amber-900">
+            Only confirm figures you have personally checked with the client or source document.
+          </p>
+        </SectionCard>
+      )}
+
       {!records.length ? (
         <EmptyState
           icon={History}
-          title="No historical figures for this client"
-          description="Choose another client, or add confirmed financial records as cases close."
+          title={
+            unconfirmedCount ? "No confirmed historical figures yet" : "No historical figures for this client"
+          }
+          description={
+            unconfirmedCount
+              ? `${unconfirmedCount} unconfirmed record${unconfirmedCount === 1 ? " is" : "s are"} excluded until reviewed.`
+              : "Choose another client, or add confirmed financial records as cases close."
+          }
         />
       ) : (
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="space-y-4 lg:col-span-2">
+            {unconfirmedCount > 0 && (
+              <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] leading-relaxed text-amber-900">
+                {unconfirmedCount} unconfirmed financial record{unconfirmedCount === 1 ? " is" : "s are"}{" "}
+                hidden from this comparison until reviewed.
+              </p>
+            )}
             <SectionCard
               title="Year-on-year comparison"
               subtitle={`${client?.name} · ${years.length} tax years on file`}

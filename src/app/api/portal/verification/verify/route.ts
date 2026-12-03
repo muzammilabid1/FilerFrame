@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ApiError } from "@/lib/server/entity-service";
 import { readBoundedJson } from "@/lib/server/http";
+import { enforcePortalRateLimit } from "@/lib/server/portal-rate-limit";
 import { PORTAL_ACCESS_COOKIE, PORTAL_ACCESS_TTL_SECONDS } from "@/lib/server/portal-auth";
 import { verifyClientPortalCode } from "@/lib/server/portal-service";
 
@@ -12,6 +13,7 @@ export async function POST(request: Request) {
     const origin = request.headers.get("origin");
     if (origin && new URL(origin).origin !== new URL(request.url).origin)
       throw new ApiError("Cross-origin request rejected", 403);
+    await enforcePortalRateLimit(request, "codeVerify");
     const parsed = schema.safeParse(await readBoundedJson(request, 8_000));
     if (!parsed.success) throw new ApiError("Enter the six-digit code from your email.", 400);
 

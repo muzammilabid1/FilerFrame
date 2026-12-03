@@ -16,6 +16,8 @@ import { PRIORITIES } from "@/lib/constants/priorities";
 import { SERVICE_TYPES, serviceTemplate } from "@/features/cases/config/services";
 
 const today = () => new Date().toISOString().slice(0, 10);
+const suggestedCaseTitle = (serviceType, clientName) =>
+  `${serviceType}${clientName ? ` \u2014 ${clientName}` : ""}`.trim();
 
 export default function CaseFormDialog({ open, onOpenChange, fixedClientId, caseRecord, onSaved }) {
   const { data: clients = [] } = useCollection("clients", db.clients);
@@ -23,6 +25,7 @@ export default function CaseFormDialog({ open, onOpenChange, fixedClientId, case
   const invalidate = useInvalidate();
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(null);
+  const [customTitle, setCustomTitle] = useState(false);
 
   const blank = useMemo(
     () => ({
@@ -42,13 +45,20 @@ export default function CaseFormDialog({ open, onOpenChange, fixedClientId, case
   useEffect(() => {
     if (!open) return;
     if (caseRecord) {
-      setForm({ ...blank, ...caseRecord });
+      const initial = { ...blank, ...caseRecord };
+      const initialClient = clients.find((client) => client.id === initial.client_id);
+      setForm(initial);
+      setCustomTitle(
+        !!initial.title &&
+          initial.title !== suggestedCaseTitle(initial.service_type, initialClient?.name || ""),
+      );
     } else {
       const firstClient = clients.find((client) => client.id === fixedClientId) || clients[0];
       setForm({
         ...blank,
         client_id: firstClient?.id || "",
       });
+      setCustomTitle(false);
     }
   }, [open, caseRecord, fixedClientId, clients, blank]);
 
@@ -62,7 +72,19 @@ export default function CaseFormDialog({ open, onOpenChange, fixedClientId, case
     setForm((current) => ({
       ...current,
       service_type: serviceType,
-      title: current.title || `${serviceType} — ${client?.name || ""}`.trim(),
+      title: customTitle ? current.title : suggestedCaseTitle(serviceType, client?.name || ""),
+    }));
+  };
+
+  const onClientChange = (event) => {
+    const clientId = event.target.value;
+    const selectedClient = clients.find((item) => item.id === clientId);
+    setForm((current) => ({
+      ...current,
+      client_id: clientId,
+      title: customTitle
+        ? current.title
+        : suggestedCaseTitle(current.service_type, selectedClient?.name || ""),
     }));
   };
 
@@ -74,7 +96,7 @@ export default function CaseFormDialog({ open, onOpenChange, fixedClientId, case
     const payload = {
       client_id: form.client_id,
       client_name: client?.name || "",
-      title: form.title || `${form.service_type} — ${client?.name || ""}`,
+      title: form.title || suggestedCaseTitle(form.service_type, client?.name || ""),
       service_type: form.service_type,
       tax_year: form.tax_year,
       priority: form.priority,
@@ -152,7 +174,7 @@ export default function CaseFormDialog({ open, onOpenChange, fixedClientId, case
               <select
                 className={inputClass}
                 value={form.client_id}
-                onChange={set("client_id")}
+                onChange={onClientChange}
                 disabled={!!fixedClientId}
               >
                 <option value="">Select a client</option>
@@ -174,7 +196,11 @@ export default function CaseFormDialog({ open, onOpenChange, fixedClientId, case
               <input
                 className={inputClass}
                 value={form.title}
-                onChange={set("title")}
+                onChange={(event) => {
+                  const title = event.target.value;
+                  setCustomTitle(!!title.trim());
+                  setForm((current) => ({ ...current, title }));
+                }}
                 placeholder="e.g. Income Tax Return Preparation — Tax Year 2026"
               />
             </FormField>

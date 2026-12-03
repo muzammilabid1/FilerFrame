@@ -1,0 +1,1 @@
+ALTER TABLE "FinancialRecord" ALTER COLUMN "confirmed" SET DEFAULT false;

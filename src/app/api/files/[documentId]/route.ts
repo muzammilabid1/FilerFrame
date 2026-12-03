@@ -12,7 +12,7 @@ export async function GET(_request: Request, context: Context) {
     const user = await requireWorkspaceUser();
     const { documentId } = await context.params;
     const document = await store.selectOne(documentTable, {
-      where: { id: documentId, workspace_id: user.workspaceId },
+      where: { id: documentId, workspace_id: user.workspaceId, deleted_at: null },
       select: { file_uri: true },
     });
     if (!document?.file_uri) throw new ApiError("File not found", 404);

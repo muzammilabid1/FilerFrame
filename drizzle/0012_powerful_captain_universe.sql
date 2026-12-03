@@ -1,0 +1,1 @@
+ALTER TABLE "StoredFile" ADD COLUMN "storage_provider" text DEFAULT 'local' NOT NULL;

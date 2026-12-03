@@ -7,4 +7,5 @@ export const REPORT_TYPES = [
   { id: "wealth-worksheet", label: "Wealth Reconciliation Worksheet", needs: "client" },
   { id: "notice-summary", label: "FBR Notice Summary", needs: "none" },
   { id: "history-comparison", label: "Tax History Comparison", needs: "client" },
+  { id: "accepted-extraction", label: "Accepted Document Extraction Workpaper", needs: "document" },
 ];

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ApiError } from "@/lib/server/entity-service";
 import { readBoundedJson } from "@/lib/server/http";
+import { enforcePortalRateLimit } from "@/lib/server/portal-rate-limit";
 import { saveClientPortalAnswers } from "@/lib/server/portal-service";
 import { getPortalAccessCookie } from "@/lib/server/portal-auth";
 
@@ -14,6 +15,7 @@ export async function PUT(request: Request) {
     const origin = request.headers.get("origin");
     if (origin && new URL(origin).origin !== new URL(request.url).origin)
       throw new ApiError("Cross-origin request rejected", 403);
+    await enforcePortalRateLimit(request);
     const parsed = answersSchema.safeParse(await readBoundedJson(request, 100_000));
     if (!parsed.success) throw new ApiError("Invalid answers", 400);
     const result = await saveClientPortalAnswers(

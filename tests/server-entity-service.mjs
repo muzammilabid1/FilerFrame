@@ -4,6 +4,7 @@ import { store } from "../src/lib/server/store.ts";
 import {
   ApiError,
   createRecord,
+  deleteRecord,
   getRecord,
   listRecords,
   updateRecord,
@@ -85,7 +86,7 @@ test("AI document listing includes uploaded files and exposes only a file-presen
       assert.equal("file_uri" in records[0], false);
     },
   );
-  assert.deepEqual(received.where, { workspace_id: "workspace-a" });
+  assert.deepEqual(received.where, { workspace_id: "workspace-a", deleted_at: null });
 });
 
 test("record reads cannot return records owned by another workspace", async () => {
@@ -174,4 +175,11 @@ test("updates use a workspace-scoped condition", async () => {
     },
   );
   assert.deepEqual(received.where, { id: "client-b", workspace_id: "workspace-a" });
+});
+
+test("generic delete endpoint cannot permanently delete practice records", async () => {
+  await assert.rejects(
+    deleteRecord("documents", "workspace-a", "doc-a"),
+    (error) => error instanceof ApiError && error.status === 405,
+  );
 });

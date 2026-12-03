@@ -159,22 +159,25 @@ export const aliasHints = (docType) => {
 export const DECIDED_STATUSES = ["Approved", "Corrected", "Rejected", "Not Applicable"];
 export const isDecided = (field) => DECIDED_STATUSES.includes(field?.status);
 
-// New extraction results may replace pending rows, but a reviewer decision and
-// its original evidence must remain intact until the reviewer changes it.
+// New extraction results may replace pending AI rows, but reviewed decisions
+// and manually added rows stay with the document until the reviewer changes them.
 export function preserveReviewedFields(nextFields = [], previousFields = []) {
-  const reviewed = (previousFields || []).filter((field) => isDecided(field));
-  const byLabel = new Map(reviewed.map((field) => [normalize(field.label), field]));
+  const preserved = (previousFields || []).filter((field) => isDecided(field) || field.origin === "manual");
+  const byLabel = new Map(preserved.map((field) => [normalize(field.label), field]));
   const seen = new Set();
   const merged = (nextFields || []).map((field) => {
     const key = normalize(field.label);
     seen.add(key);
     return byLabel.get(key) || field;
   });
-  reviewed.forEach((field) => {
+  preserved.forEach((field) => {
     const key = normalize(field.label);
     if (!seen.has(key)) merged.push(field);
   });
-  return merged.slice(0, 40);
+  if (merged.length <= 40) return merged;
+  const protectedRows = merged.filter((field) => byLabel.get(normalize(field.label)) === field);
+  const newRows = merged.filter((field) => byLabel.get(normalize(field.label)) !== field);
+  return [...protectedRows, ...newRows].slice(0, 40);
 }
 
 // A document may only be accepted once every required field has a human decision.

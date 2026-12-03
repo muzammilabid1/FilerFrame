@@ -10,6 +10,7 @@ The frontend uses **Next.js App Router** and React. The independent backend uses
 - [Feature status](docs/FEATURE_STATUS.md): implemented code, incomplete connections and remaining work.
 - [Architecture](docs/ARCHITECTURE.md): folder purposes and request flow.
 - [Migration and deployment](docs/MIGRATION.md): what changed and what must be verified before sharing the migrated app.
+- [Production deployment checklist](docs/PRODUCTION_CHECKLIST.md): staging services, private storage, backups and end-to-end verification.
 - [Migration process and assistant handoff](migration_process.md): beginner-friendly folder tour, completed migrations and next steps.
 
 ## Run locally

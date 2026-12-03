@@ -1,4 +1,5 @@
 import { fmtDate, isOverdue, pkr } from "@/lib/format";
+import { financialReviewForClient } from "@/lib/financial-review";
 export function buildReport({
   type,
   activeClient,
@@ -10,6 +11,7 @@ export function buildReport({
   reconciliations,
   financials,
   definition,
+  activeDocument,
 }) {
   const subtitle = [
     activeClient?.name || "All clients",
@@ -18,6 +20,97 @@ export function buildReport({
   ]
     .filter(Boolean)
     .join(" · ");
+
+  if (type === "accepted-extraction") {
+    if (
+      !activeDocument ||
+      activeDocument.status !== "Accepted" ||
+      activeDocument.extraction_status !== "Approved"
+    ) {
+      return {
+        title: "Accepted document extraction workpaper",
+        subtitle,
+        sections: [{ heading: "Selection", lines: [["Status", "Choose an accepted extraction document"]] }],
+      };
+    }
+
+    const fields = Array.isArray(activeDocument.extracted_fields) ? activeDocument.extracted_fields : [];
+    const finalValue = (field) => (field.status === "Corrected" ? field.corrected_value : field.value);
+    const acceptedFields = fields.filter((field) => ["Approved", "Corrected"].includes(field.status));
+    const acceptedRows = acceptedFields.map((field) => [
+      field.label,
+      finalValue(field),
+      field.status,
+      field.source_page || "—",
+      field.source_label || (field.origin === "manual" ? "Manually added" : "—"),
+    ]);
+    const auditRows = fields.map((field) => [
+      field.label,
+      field.original_value ?? field.value ?? "",
+      finalValue(field) ?? "",
+      field.status || "Pending",
+      field.required ? "Yes" : "No",
+      field.origin === "manual" ? "Reviewer-added" : "AI-extracted",
+      field.source_page || "—",
+      field.confidence || "—",
+      field.reviewed_by || "—",
+      field.reviewed_at ? fmtDate(field.reviewed_at) : "—",
+    ]);
+    const linkedCase = cases.find((item) => item.id === activeDocument.case_id);
+    const metadata = [
+      ["Client", activeDocument.client_name || activeClient?.name || "—"],
+      ["Case", linkedCase ? `${linkedCase.case_id} · ${linkedCase.service_type}` : "No linked case"],
+      ["Document", activeDocument.name],
+      ["Accepted by", activeDocument.accepted_by || "—"],
+      ["Accepted on", activeDocument.accepted_at ? fmtDate(activeDocument.accepted_at) : "—"],
+    ];
+    const safeName = String(activeDocument.name || "document")
+      .replace(/\.[^.]+$/, "")
+      .replace(/[^a-z0-9._-]+/gi, "-")
+      .replace(/^-+|-+$/g, "");
+    const auditHeaders = [
+      "Field",
+      "Original value",
+      "Final value",
+      "Decision",
+      "Required",
+      "Added by",
+      "Source page",
+      "Confidence",
+      "Reviewer",
+      "Reviewed at",
+    ];
+
+    return {
+      title: "Accepted document extraction workpaper",
+      subtitle: `${activeDocument.client_name || activeClient?.name || "Client"} · ${activeDocument.name} · accepted ${activeDocument.accepted_at ? fmtDate(activeDocument.accepted_at) : "date unavailable"}`,
+      fileName: `${safeName || "document"}-extraction-workpaper`,
+      sections: [
+        { heading: "Source and acceptance", lines: metadata },
+        {
+          heading: "Approved and corrected values",
+          table: {
+            headers: ["Field", "Accepted value", "Decision", "Source page", "Source label"],
+            rows: acceptedRows,
+          },
+        },
+        { heading: "Review audit trail", table: { headers: auditHeaders, rows: auditRows } },
+      ],
+      workbookSheets: [
+        {
+          name: "Accepted values",
+          rows: [
+            ["Accepted document extraction workpaper"],
+            ...metadata,
+            [],
+            ["Field", "Accepted value", "Decision", "Source page", "Source label"],
+            ...acceptedRows,
+          ],
+        },
+        { name: "Review audit", rows: [auditHeaders, ...auditRows] },
+      ],
+    };
+  }
 
   if (type === "client-summary" && activeClient) {
     const clientCases = cases.filter((item) => item.client_id === activeClient.id);
@@ -154,7 +247,10 @@ export function buildReport({
   }
 
   if (type === "tax-summary" && activeClient) {
-    const records = financials.filter((record) => record.client_id === activeClient.id);
+    const { confirmedRecords: records, unconfirmedCount } = financialReviewForClient(
+      financials,
+      activeClient.id,
+    );
     return {
       title: "Tax information summary",
       subtitle,
@@ -183,6 +279,14 @@ export function buildReport({
             ],
           ],
         },
+        ...(unconfirmedCount
+          ? [
+              {
+                heading: "Review note",
+                lines: [["Unconfirmed records excluded", String(unconfirmedCount)]],
+              },
+            ]
+          : []),
       ],
     };
   }
@@ -263,7 +367,7 @@ export function buildReport({
   }
 
   if (type === "history-comparison" && activeClient) {
-    const records = financials.filter((record) => record.client_id === activeClient.id);
+    const { confirmedRecords: records } = financialReviewForClient(financials, activeClient.id);
     const years = Array.from(new Set(records.map((record) => record.tax_year))).sort();
     return {
       title: "Tax history comparison",

@@ -8,7 +8,8 @@ Use Node.js 22.13 or newer. Copy `.env.example` to `.env.local`, then set:
 
 - `DATABASE_URL` to a PostgreSQL database.
 - `AUTH_SECRET` to a long random secret and `NEXTAUTH_URL` to the app origin.
-- `PRIVATE_UPLOAD_DIR` to a persistent directory outside `public`.
+- `PRIVATE_UPLOAD_DIR` to a persistent directory outside `public` when using local file storage.
+- For local object-storage testing, request a MinIO AIStor Free license from the official MinIO pricing page and save the downloaded file as `minio.license` in the repository root. This file is ignored by Git. Set `FILE_STORAGE_PROVIDER=minio` and the `MINIO_*` values in `.env.local`, create `.env.minio` with matching server credentials, then run `npm run storage:minio:up`.
 - `SMTP_USER`, `SMTP_PASS`, and `AUTH_EMAIL_FROM` for outgoing email through Nodemailer and Gmail SMTP. Use a dedicated Gmail account and an App Password.
 - `GROQ_API_KEY` if you want live document extraction; it must remain server-only. The free tier is rate-limited. Image files go to Groq's vision model; selectable PDF text is extracted locally first. Scanned PDFs must be uploaded as page images.
 - Optional Google OAuth credentials. Google sign-in only accepts accounts already in the local database.
@@ -22,6 +23,16 @@ npm run dev
 ```
 
 For later database changes, update `src/lib/server/schema.ts`, run `npm run db:generate`, review the new SQL under `drizzle/`, and then apply it with `npm run db:migrate`.
+
+## Private file storage
+
+`FILE_STORAGE_PROVIDER=local` stores files on local disk. Set it to `minio` to use local MinIO AIStor or to `s3` for hosted S3-compatible storage. MinIO's API and console are bound to `127.0.0.1:9000` and `127.0.0.1:9001`; use the `MINIO_*` variables in `.env.local`, create the configured bucket in the MinIO console, and keep the service available while running the app. Use `npm run storage:minio:down` to stop it without deleting its data volume, and `npm run storage:minio:logs` to see its logs. The ignored `.env.minio` file holds matching local MinIO credentials for Docker, and `minio.license` holds the AIStor Free license. Never commit either file.
+
+The server uses the same S3 client for MinIO, AWS S3, or another compatible provider. When switching from MinIO, set `FILE_STORAGE_PROVIDER=s3` and configure `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_NAME`, `S3_ACCESS_KEY_ID`, and `S3_SECRET_ACCESS_KEY`. For AWS, `S3_ENDPOINT` may be blank; for R2 or another custom endpoint, set it. Never put these credentials in `NEXT_PUBLIC_*` variables or commit them.
+
+Migration `0012` adds `StoredFile.storage_provider` with a `local` default. Existing records therefore continue reading from local disk. New files are tagged as `minio` or `s3` based on the selected provider. Changing provider settings does not copy old objects; keep MinIO running until its files are deliberately migrated to the new bucket. The app serves files through authenticated/workspace-scoped routes and does not make the bucket public.
+
+The checked-in Compose file uses the official MinIO AIStor container for local testing and binds both ports to loopback. It requires a MinIO AIStor Free license at `./minio.license`; local object-storage upload/download is not verified until the image starts and an upload is tested. Do not expose this local test server to the internet.
 
 Registration creates a local user and Solo workspace. Registration, portal verification and password-reset codes are sent through the configured SMTP account. It does not import Base44 users, records or file contents.
 

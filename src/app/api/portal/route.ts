@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { ApiError } from "@/lib/server/entity-service";
 import { getPortalAccessCookie } from "@/lib/server/portal-auth";
+import { enforcePortalRateLimit } from "@/lib/server/portal-rate-limit";
 import { readClientPortal } from "@/lib/server/portal-service";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
+    await enforcePortalRateLimit(request);
     const token = request.headers.get("x-portal-token") || "";
     return NextResponse.json(
       await readClientPortal(token, getPortalAccessCookie(request.headers.get("cookie"))),

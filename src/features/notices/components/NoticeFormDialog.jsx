@@ -28,8 +28,9 @@ export default function NoticeFormDialog({ open, onOpenChange, notice, fixedClie
       reference: "",
       authority: "Federal Board of Revenue — Regional Tax Office",
       tax_year: "2025",
-      issue_date: new Date().toISOString().slice(0, 10),
-      response_deadline: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
+      client_received_date: "",
+      issue_date: "",
+      response_deadline: "",
       status: "New",
       summary: "",
     }),
@@ -65,6 +66,7 @@ export default function NoticeFormDialog({ open, onOpenChange, notice, fixedClie
       reference: form.reference,
       authority: form.authority,
       tax_year: form.tax_year,
+      client_received_date: form.client_received_date || null,
       issue_date: form.issue_date,
       response_deadline: form.response_deadline,
       status: form.status,
@@ -150,7 +152,21 @@ export default function NoticeFormDialog({ open, onOpenChange, notice, fixedClie
                 ))}
               </select>
             </FormField>
-            <FormField label="Issue date">
+            <FormField
+              label="Date received by client"
+              hint="Enter when the client received the notice, if known."
+            >
+              <input
+                type="date"
+                className={inputClass}
+                value={form.client_received_date || ""}
+                onChange={set("client_received_date")}
+              />
+            </FormField>
+            <FormField
+              label="Issue date"
+              hint="Copy the date printed on the notice. It is not automatically filled in."
+            >
               <input
                 type="date"
                 className={inputClass}
@@ -158,7 +174,10 @@ export default function NoticeFormDialog({ open, onOpenChange, notice, fixedClie
                 onChange={set("issue_date")}
               />
             </FormField>
-            <FormField label="Response deadline">
+            <FormField
+              label="Response deadline"
+              hint="Copy the deadline stated in the notice. FilerFrame does not calculate it."
+            >
               <input
                 type="date"
                 className={inputClass}

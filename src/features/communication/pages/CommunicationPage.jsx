@@ -1,9 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { buildHref } from "@/lib/navigation";
 
-import { MessageSquare, Copy, Check, MessageCircle, PhoneCall, Send, Info } from "lucide-react";
+import { MessageSquare, Copy, Check, MessageCircle, PhoneCall, Info } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "@/components/common/PageHeader";
 import SectionCard from "@/components/common/SectionCard";
@@ -15,6 +13,12 @@ import { usePracticeProfile } from "@/features/workspace/lib/usePracticeProfile"
 import { MESSAGE_TEMPLATES } from "@/features/communication/config/templates";
 import { openWhatsApp } from "@/features/communication/lib/messages";
 import { WHATSAPP_NUMBER_HELP } from "@/features/communication/lib/whatsapp";
+import {
+  firstOpenRequest,
+  outstandingRequestItems,
+  requestsForCase,
+} from "@/features/communication/lib/case-request";
+import ClientLinkCard from "@/features/requests/components/ClientLinkCard";
 import { fmtDate, relative } from "@/lib/format";
 
 const LANGUAGES = ["English", "Urdu", "Roman Urdu"];
@@ -37,24 +41,21 @@ export default function CommunicationPage() {
   const activeClientId = clientId || clients[0]?.id || "";
   const client = clients.find((item) => item.id === activeClientId);
   const clientCases = cases.filter((item) => item.client_id === activeClientId);
-  const activeCase = cases.find((item) => item.id === caseId) || clientCases[0];
+  const activeCase = clientCases.find((item) => item.id === caseId) || clientCases[0];
   const template = MESSAGE_TEMPLATES.find((item) => item.id === templateId) || MESSAGE_TEMPLATES[0];
+  const caseRequests = requestsForCase(requests, activeClientId, activeCase?.id);
+  const openRequest = firstOpenRequest(caseRequests);
+  const selectedRequest = openRequest || caseRequests[0];
 
   const pendingItems = useMemo(() => {
-    const openRequest = requests.find(
-      (request) =>
-        request.client_id === activeClientId && ["Sent", "Partially Submitted"].includes(request.status),
-    );
     if (openRequest) {
-      const missing = (openRequest.items || [])
-        .filter((item) => item.status !== "Received")
-        .map((item) => item.label);
+      const missing = outstandingRequestItems(openRequest);
       if (missing.length) return missing;
     }
     return (activeCase?.checklist || [])
       .filter((item) => item.kind === "document" && item.status !== "Received")
       .map((item) => item.label);
-  }, [requests, activeClientId, activeCase]);
+  }, [openRequest, activeCase]);
 
   useEffect(() => {
     if (!client) return;
@@ -226,36 +227,21 @@ export default function CommunicationPage() {
         </SectionCard>
 
         <div className="space-y-4">
-          <SectionCard title="Client upload link" subtitle="For the selected case's document request">
-            {(() => {
-              const request = requests.find((item) => item.client_id === activeClientId);
-              if (!request) {
-                return (
-                  <p className="text-[12px] text-muted-foreground">
-                    No document request exists for this client yet.
-                  </p>
-                );
-              }
-              return (
-                <div className="space-y-2">
-                  <Link
-                    href={buildHref("/requests/$requestId", { requestId: request.id })}
-                    className="text-left text-[11.5px] font-medium text-brand-strong hover:underline"
-                  >
-                    Open the request to create or copy its secure client link
-                  </Link>
-                  <Button
-                    onClick={launchWhatsAppDraft}
-                    size="sm"
-                    variant="outline"
-                    className="h-8 gap-1.5 text-[11.5px]"
-                  >
-                    <Send className="h-3.5 w-3.5" /> Send request by WhatsApp
-                  </Button>
-                </div>
-              );
-            })()}
-          </SectionCard>
+          {selectedRequest ? (
+            <ClientLinkCard
+              request={selectedRequest}
+              client={client}
+              linkedCase={activeCase}
+              language={language}
+            />
+          ) : (
+            <SectionCard title="Client upload link" subtitle="For the selected case's document request">
+              <p className="text-[12px] text-muted-foreground">
+                No document request exists for this client and case yet. Create one to generate a secure
+                upload link and prepare its WhatsApp message.
+              </p>
+            </SectionCard>
+          )}
 
           <SectionCard
             title="Recent communications"

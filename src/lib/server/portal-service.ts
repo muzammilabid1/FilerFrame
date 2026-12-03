@@ -149,7 +149,7 @@ async function openPortal(token: string, options: PortalOpenOptions = {}): Promi
               })
             : null,
           store.selectMany(documentTable, {
-            where: { request_id: request.id, workspace_id: link.workspace_id },
+            where: { request_id: request.id, workspace_id: link.workspace_id, deleted_at: null },
             orderBy: { created_date: "desc" },
             take: 100,
           }),

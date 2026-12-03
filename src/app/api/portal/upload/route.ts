@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ApiError } from "@/lib/server/entity-service";
 import { readBoundedBytes } from "@/lib/server/http";
+import { enforcePortalRateLimit } from "@/lib/server/portal-rate-limit";
 import { submitClientPortalFile } from "@/lib/server/portal-service";
 import { getPortalAccessCookie } from "@/lib/server/portal-auth";
 
@@ -9,6 +10,7 @@ export async function POST(request: Request) {
     const origin = request.headers.get("origin");
     if (origin && new URL(origin).origin !== new URL(request.url).origin)
       throw new ApiError("Cross-origin request rejected", 403);
+    await enforcePortalRateLimit(request, "upload");
     let itemLabel: string;
     let filename: string;
     try {

@@ -148,6 +148,8 @@ function safeResponse(resource: string, record: Record<string, unknown>) {
     result.has_file = !!record.file_uri || !!record.file_url;
     delete result.file_uri;
     delete result.file_url;
+    delete result.deleted_at;
+    delete result.deleted_by;
   }
   return result;
 }
@@ -162,6 +164,7 @@ export async function listRecords(resource: string, workspaceId: string, query: 
     if (!type) throw new ApiError(`Unknown filter: ${name}`, 400);
     where[name] = normalizeValue(type, value);
   }
+  if (resource === "documents") where.deleted_at = null;
 
   const safeOptions = options && typeof options === "object" ? (options as Record<string, unknown>) : {};
   const sort = typeof safeOptions.sort === "string" ? safeOptions.sort : "-created_date";
@@ -180,7 +183,9 @@ export async function listRecords(resource: string, workspaceId: string, query: 
 
 export async function getRecord(resource: string, workspaceId: string, id: string) {
   const { table } = modelFor(resource);
-  const record = await store.selectOne(table, { where: { id, workspace_id: workspaceId } });
+  const where: Record<string, unknown> = { id, workspace_id: workspaceId };
+  if (resource === "documents") where.deleted_at = null;
+  const record = await store.selectOne(table, { where });
   if (!record) throw new ApiError("Record not found", 404);
   return safeResponse(resource, record);
 }
@@ -196,14 +201,19 @@ export async function updateRecord(resource: string, workspaceId: string, id: st
   const { modelName, fields, requiredFields, table } = modelFor(resource);
   const data = sanitizeRecord(resource, input, fields, requiredFields, false);
   await assertSameWorkspaceReferences(modelName, data, workspaceId);
-  const result = await store.updateRows(table, { id, workspace_id: workspaceId }, data);
+  const where: Record<string, unknown> = { id, workspace_id: workspaceId };
+  if (resource === "documents") where.deleted_at = null;
+  const result = await store.updateRows(table, where, data);
   if (!result.count) throw new ApiError("Record not found", 404);
   return getRecord(resource, workspaceId, id);
 }
 
 export async function deleteRecord(resource: string, workspaceId: string, id: string) {
-  const { table } = modelFor(resource);
-  const result = await store.deleteRows(table, { id, workspace_id: workspaceId });
-  if (!result.count) throw new ApiError("Record not found", 404);
-  return { success: true };
+  void resource;
+  void workspaceId;
+  void id;
+  throw new ApiError(
+    "Permanent deletion is disabled. Use the record's archive or trash option instead.",
+    405,
+  );
 }

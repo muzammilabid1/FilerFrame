@@ -1,6 +1,7 @@
 "use client";
 import { buildReport } from "@/features/reports/lib/build-report";
 import { downloadCsv } from "@/features/reports/lib/download-csv";
+import { downloadXlsx } from "@/features/reports/lib/download-xlsx";
 import { downloadPdf } from "@/features/reports/lib/download-pdf";
 import { useMemo, useState } from "react";
 
@@ -24,14 +25,26 @@ export default function ReportsPage() {
   const { data: notices = [] } = useCollection("notices", db.notices);
   const { data: reconciliations = [] } = useCollection("reconciliations", db.reconciliations);
   const { data: financials = [] } = useCollection("financials", db.financials);
+  const { data: documents = [] } = useCollection("documents", db.documents);
 
   const [type, setType] = useState("client-summary");
   const [clientId, setClientId] = useState("");
   const [caseId, setCaseId] = useState("");
+  const [documentId, setDocumentId] = useState("");
 
   const activeClient = clients.find((item) => item.id === (clientId || clients[0]?.id));
+  const acceptedDocuments = documents.filter(
+    (item) =>
+      item.status === "Accepted" &&
+      item.extraction_status === "Approved" &&
+      item.client_id === activeClient?.id &&
+      (!caseId || item.case_id === caseId),
+  );
+  const activeDocument = acceptedDocuments.find((item) => item.id === documentId) || acceptedDocuments[0];
   const activeCase =
-    cases.find((item) => item.id === caseId) || cases.find((item) => item.client_id === activeClient?.id);
+    type === "accepted-extraction"
+      ? cases.find((item) => item.id === activeDocument?.case_id)
+      : cases.find((item) => item.id === caseId) || cases.find((item) => item.client_id === activeClient?.id);
   const definition = REPORT_TYPES.find((item) => item.id === type);
 
   const report = useMemo(
@@ -47,6 +60,7 @@ export default function ReportsPage() {
         reconciliations,
         financials,
         definition,
+        activeDocument,
       }),
     [
       type,
@@ -59,6 +73,7 @@ export default function ReportsPage() {
       reconciliations,
       financials,
       definition,
+      activeDocument,
     ],
   );
 
@@ -71,13 +86,23 @@ export default function ReportsPage() {
       >
         <Button
           variant="outline"
-          onClick={() => downloadCsv(report, type)}
+          onClick={() => downloadCsv(report, report.fileName || type)}
+          disabled={type === "accepted-extraction" && !activeDocument}
           className="h-9 gap-1.5 text-[13px]"
         >
           <FileSpreadsheet className="h-4 w-4" /> Download CSV
         </Button>
         <Button
-          onClick={() => downloadPdf(report, type, practiceName)}
+          variant="outline"
+          onClick={() => downloadXlsx(report, report.fileName || type)}
+          disabled={type === "accepted-extraction" && !activeDocument}
+          className="h-9 gap-1.5 text-[13px]"
+        >
+          <FileSpreadsheet className="h-4 w-4" /> Download Excel
+        </Button>
+        <Button
+          onClick={() => downloadPdf(report, report.fileName || type, practiceName)}
+          disabled={type === "accepted-extraction" && !activeDocument}
           className="h-9 gap-1.5 bg-ink text-[13px] text-white hover:bg-ink/90"
         >
           <Download className="h-4 w-4" /> Download PDF
@@ -105,6 +130,7 @@ export default function ReportsPage() {
                   onChange={(event) => {
                     setClientId(event.target.value);
                     setCaseId("");
+                    setDocumentId("");
                   }}
                   className={inputClass}
                 >
@@ -119,7 +145,10 @@ export default function ReportsPage() {
                 <span className="mb-1.5 block text-[11.5px] font-medium text-slate-600">Case (optional)</span>
                 <select
                   value={caseId}
-                  onChange={(event) => setCaseId(event.target.value)}
+                  onChange={(event) => {
+                    setCaseId(event.target.value);
+                    setDocumentId("");
+                  }}
                   className={inputClass}
                 >
                   <option value="">All cases for this client</option>
@@ -132,6 +161,34 @@ export default function ReportsPage() {
                     ))}
                 </select>
               </label>
+              {type === "accepted-extraction" && (
+                <label className="block">
+                  <span className="mb-1.5 block text-[11.5px] font-medium text-slate-600">
+                    Accepted document
+                  </span>
+                  <select
+                    value={activeDocument?.id || ""}
+                    onChange={(event) => setDocumentId(event.target.value)}
+                    className={inputClass}
+                    disabled={!acceptedDocuments.length}
+                  >
+                    {acceptedDocuments.length ? (
+                      acceptedDocuments.map((document) => (
+                        <option key={document.id} value={document.id}>
+                          {document.name}
+                        </option>
+                      ))
+                    ) : (
+                      <option value="">No accepted documents for this selection</option>
+                    )}
+                  </select>
+                  {!acceptedDocuments.length && (
+                    <span className="mt-1 block text-[10.5px] text-muted-foreground">
+                      Accept a document review in AI Document Reader before building this workpaper.
+                    </span>
+                  )}
+                </label>
+              )}
             </div>
             <div className="mt-4 space-y-2 rounded-xl bg-slate-50 p-3">
               <p className="text-[11px] font-medium text-slate-600">Included in every report</p>

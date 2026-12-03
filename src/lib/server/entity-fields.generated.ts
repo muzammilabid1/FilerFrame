@@ -145,6 +145,7 @@ export const entityFields = {
     reference: "String",
     authority: "String",
     tax_year: "String",
+    client_received_date: "DateTime",
     issue_date: "DateTime",
     response_deadline: "DateTime",
     status: "String",

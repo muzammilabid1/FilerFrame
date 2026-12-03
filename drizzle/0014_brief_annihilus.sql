@@ -1,0 +1,1 @@
+ALTER TABLE "FbrNotice" ADD COLUMN "client_received_date" date;

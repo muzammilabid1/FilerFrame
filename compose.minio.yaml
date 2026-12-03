@@ -1,0 +1,18 @@
+services:
+  minio:
+    # Official MinIO AIStor container for local development; keep ports bound to loopback.
+    # Save an AIStor Free license as ./minio.license before starting the service.
+    image: quay.io/minio/aistor/minio:latest
+    command: server /data --license /minio.license --console-address ":9001"
+    env_file:
+      - .env.minio
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - filerframe-minio-data:/data
+      - ./minio.license:/minio.license:ro
+    restart: unless-stopped
+
+volumes:
+  filerframe-minio-data:

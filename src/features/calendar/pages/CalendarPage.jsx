@@ -156,6 +156,11 @@ export default function CalendarPage() {
         </Button>
       </PageHeader>
 
+      <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] leading-relaxed text-amber-900">
+        Dates are entered by your practice or linked to a case. FilerFrame does not automatically update
+        statutory deadlines; verify them against current law.
+      </p>
+
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Filter className="h-3.5 w-3.5 text-slate-400" />
         {DEADLINE_CATEGORIES.map((category) => (

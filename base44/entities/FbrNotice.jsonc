@@ -4,41 +4,42 @@
   "properties": {
     "demo_mode": {
       "type": "string",
-      "enum": [
-        "firm",
-        "solo"
-      ],
+      "enum": ["firm", "solo"],
       "default": "firm",
-      "description": "Which demonstration dataset this record belongs to"
+      "description": "Which demonstration dataset this record belongs to",
     },
     "client_id": {
-      "type": "string"
+      "type": "string",
     },
     "client_name": {
-      "type": "string"
+      "type": "string",
     },
     "case_id": {
-      "type": "string"
+      "type": "string",
     },
     "notice_type": {
-      "type": "string"
+      "type": "string",
     },
     "reference": {
-      "type": "string"
+      "type": "string",
     },
     "authority": {
-      "type": "string"
+      "type": "string",
     },
     "tax_year": {
-      "type": "string"
+      "type": "string",
+    },
+    "client_received_date": {
+      "type": "string",
+      "format": "date",
     },
     "issue_date": {
       "type": "string",
-      "format": "date"
+      "format": "date",
     },
     "response_deadline": {
       "type": "string",
-      "format": "date"
+      "format": "date",
     },
     "status": {
       "type": "string",
@@ -49,87 +50,83 @@
         "Drafting Response",
         "Awaiting Approval",
         "Submitted Externally",
-        "Closed"
+        "Closed",
       ],
-      "default": "New"
+      "default": "New",
     },
     "summary": {
-      "type": "string"
+      "type": "string",
     },
     "draft_response": {
-      "type": "string"
+      "type": "string",
     },
     "submission_note": {
-      "type": "string"
+      "type": "string",
     },
     "supporting_docs": {
       "type": "array",
       "items": {
-        "type": "string"
-      }
-    }
+        "type": "string",
+      },
+    },
   },
-  "required": [
-    "client_id",
-    "notice_type",
-    "status"
-  ],
+  "required": ["client_id", "notice_type", "status"],
   "rls": {
     "read": {
       "$or": [
         {
           "user_condition": {
-            "role": "user"
-          }
+            "role": "user",
+          },
         },
         {
           "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+            "role": "admin",
+          },
+        },
+      ],
     },
     "create": {
       "$or": [
         {
           "user_condition": {
-            "role": "user"
-          }
+            "role": "user",
+          },
         },
         {
           "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+            "role": "admin",
+          },
+        },
+      ],
     },
     "update": {
       "$or": [
         {
           "user_condition": {
-            "role": "user"
-          }
+            "role": "user",
+          },
         },
         {
           "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+            "role": "admin",
+          },
+        },
+      ],
     },
     "delete": {
       "$or": [
         {
           "user_condition": {
-            "role": "user"
-          }
+            "role": "user",
+          },
         },
         {
           "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
-    }
-  }
+            "role": "admin",
+          },
+        },
+      ],
+    },
+  },
 }
