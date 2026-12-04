@@ -1,8 +1,12 @@
 # Feature status and remaining work
 
+## Hosted Cloudinary storage integration - 4 December 2026
+
+Added Cloudinary as a hosted file-storage provider while keeping local disk, MinIO, and S3-compatible providers available. New Cloudinary uploads use authenticated assets, and the existing workspace-authorized file route retrieves them through a short-lived signed download URL. Cloudinary credentials remain server-only. Local Cloudinary credentials and a private PDF upload/download probe were verified; Vercel variables and the full hosted FilerFrame upload/download flow still need verification.
+
 ## Independent backend migration update - 2 December 2026
 
-The migration now uses a Drizzle/PostgreSQL schema, Auth.js email/password login, workspace-scoped CRUD, request-specific client portal links, private local or S3-compatible file storage, a server-side AI extraction adapter and a dry-run-first importer. Automated tests cover API authorization, portal email-code gating, link hashing, password reset, uploads, reviewed extraction decisions, document Trash / Restore and permanent deletion. Migration 0015 adds persistent, keyed-IP rate limits to public portal routes; migration 0016 makes new financial records unconfirmed by default. See [independent migration status](INDEPENDENT_MIGRATION.md) for exact files and setup.
+The migration now uses a Drizzle/PostgreSQL schema, Auth.js email/password login, workspace-scoped CRUD, request-specific client portal links, private local, MinIO, Cloudinary, or S3-compatible file storage, a server-side AI extraction adapter and a dry-run-first importer. Automated tests cover API authorization, portal email-code gating, link hashing, password reset, uploads, reviewed extraction decisions, document Trash / Restore and permanent deletion. Migration 0015 adds persistent, keyed-IP rate limits to public portal routes; migration 0016 makes new financial records unconfirmed by default. See [independent migration status](INDEPENDENT_MIGRATION.md) for exact files and setup.
 
 The Next.js runtime no longer calls Base44 services. Optional Google sign-in uses Auth.js; MFA and MCP consent are not implemented locally. Registration and client portal access require email codes; Gmail SMTP credentials and live delivery have not been verified. Migrations through 0016 are applied to the local `filerframe` database. No production deployment or Base44 data import has been verified.
 
