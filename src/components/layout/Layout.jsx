@@ -9,7 +9,7 @@ export default function Layout({ children }) {
 
   return (
     <div className="min-h-dvh bg-transparent">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[268px] border-r border-emerald-950/20 bg-gradient-to-b from-[#286f5b] via-[#225f4f] to-[#1c5547] shadow-[8px_0_30px_-24px_rgba(18,66,52,0.36)] lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[268px] border-r border-slate-900/30 bg-gradient-to-b from-[#202f4d] via-[#192740] to-[#142035] shadow-[8px_0_34px_-22px_rgba(20,32,53,0.48)] lg:block">
         <AppSidebar />
       </aside>
 
@@ -26,7 +26,7 @@ export default function Layout({ children }) {
             role="dialog"
             aria-modal="true"
             aria-label="Practice navigation"
-            className="absolute inset-y-0 left-0 w-[min(78vw,280px)] animate-rise border-r border-emerald-950/20 bg-gradient-to-b from-[#286f5b] via-[#225f4f] to-[#1c5547] shadow-2xl"
+            className="absolute inset-y-0 left-0 w-[min(78vw,280px)] animate-rise border-r border-slate-900/30 bg-gradient-to-b from-[#202f4d] via-[#192740] to-[#142035] shadow-2xl"
           >
             <AppSidebar onNavigate={() => setMobileOpen(false)} onClose={() => setMobileOpen(false)} />
           </div>
