@@ -5,6 +5,7 @@ import { signIn } from "next-auth/react";
 import { AuthLayout } from "@/features/auth/components/AuthLayout";
 import { AuthError, AuthLink, SubmitButton } from "@/features/auth/components/parts";
 import { Input } from "@/components/ui/input";
+import PasswordInput from "@/components/common/PasswordInput";
 import { Label } from "@/components/ui/label";
 import { useReturnTo } from "@/features/auth/lib/use-return-to";
 
@@ -71,9 +72,8 @@ export function LoginPage() {
               className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
-            <Input
+            <PasswordInput
               id="login-password"
-              type="password"
               autoComplete="current-password"
               placeholder="••••••••"
               value={password}
