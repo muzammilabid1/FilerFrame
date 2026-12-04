@@ -56,9 +56,9 @@
     --chart-5: 350 67% 61%;
 
     --radius: 1rem;
-    --font-heading: "Sora", ui-sans-serif, system-ui, sans-serif;
+    --font-heading: "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
-    --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
     /* Dark navy navigation gives the light workspace a strong visual anchor. */
@@ -359,9 +359,11 @@
 
   .page-header-art svg {
     display: block;
-    width: 164px;
+    width: 194px;
     height: auto;
+    overflow: visible;
     filter: drop-shadow(0 12px 18px hsl(222 42% 22% / 0.14));
+    animation: illustration-float 6s ease-in-out infinite;
   }
 
   main .grid:has(> .stat-card) {
@@ -440,13 +442,24 @@
   }
 }
 
+@keyframes illustration-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
 @media (min-width: 1536px) {
   .page-header-art svg {
-    width: 186px;
+    width: 218px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .page-header-art svg,
   .stat-card-icon,
   .stat-card-icon svg,
   .sidebar-nav-icon,
