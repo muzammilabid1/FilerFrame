@@ -21,7 +21,7 @@ export default function StatCard({ icon: Icon, label, value, hint, tone = "brand
         {Icon && (
           <span
             className={cn(
-              "grid h-11 w-11 shrink-0 place-items-center rounded-2xl ring-1 ring-inset ring-white/70 shadow-sm",
+              "stat-card-icon grid h-11 w-11 shrink-0 place-items-center rounded-[1.1rem] ring-1 ring-inset ring-white/70",
               tones[tone] || tones.brand,
             )}
           >

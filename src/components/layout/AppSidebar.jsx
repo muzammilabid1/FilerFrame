@@ -100,7 +100,7 @@ export default function AppSidebar({ onNavigate, onClose }) {
                       )}
                       <Icon
                         className={cn(
-                          "h-4 w-4 shrink-0 transition-colors duration-200",
+                          "sidebar-nav-icon h-4 w-4 shrink-0 transition-colors duration-200",
                           active ? "text-cyan-100" : "text-slate-400 group-hover:text-cyan-100",
                         )}
                         strokeWidth={2}
