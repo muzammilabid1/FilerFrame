@@ -5,7 +5,7 @@ This checklist is for a **staging deployment with fictional records first**. It 
 ## 1. Create separate staging services
 
 - Create an empty PostgreSQL database for staging. Do not point staging at the local or production database.
-- Choose private S3-compatible object storage for uploaded documents. The local MinIO service listens only on the developer's computer and is not reachable by a hosted app. Existing MinIO objects do not move automatically.
+- Choose Cloudinary for hosted document storage and configure uploads as authenticated assets. The app serves these through workspace-authorized routes; do not make the Cloudinary assets public. Local MinIO listens only on the developer's computer and is not reachable by a hosted app. Existing MinIO objects do not move automatically.
 - Set up an SMTP account and a sender address the account is allowed to use.
 - Keep database and storage backups separate from the service being backed up. Confirm that a backup can be restored before adding real client files.
 
@@ -16,7 +16,7 @@ Use the names in [.env.example](../.env.example) as a checklist. At minimum, sta
 - `DATABASE_URL` for the staging PostgreSQL database.
 - `AUTH_SECRET` and `NEXTAUTH_URL` for the deployed HTTPS address.
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `AUTH_EMAIL_FROM` for verification and password-reset email.
-- `FILE_STORAGE_PROVIDER=s3`, plus the private bucket's `S3_BUCKET_NAME`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, and `S3_ENDPOINT` when the provider needs a custom endpoint.
+- `FILE_STORAGE_PROVIDER=cloudinary`, plus `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` for the server-side Cloudinary SDK.
 - `GROQ_API_KEY` (or numbered Groq keys) and `GROQ_MODEL` only if AI extraction is enabled for staging.
 
 The reverse proxy must set a trustworthy client address in `CF-Connecting-IP`, `X-Real-IP`, or the final entry of `X-Forwarded-For`. Portal throttling uses that address without storing it in plain text. If the production server receives no address header, portal API requests fail closed with a setup error.
@@ -26,7 +26,7 @@ The reverse proxy must set a trustworthy client address in `CF-Connecting-IP`, `
 1. Deploy the Next.js Node application using the host's supported Next.js runtime.
 2. Confirm the staging `DATABASE_URL` points to the separate staging database.
 3. Back up that empty staging database, place its direct (unpooled) Neon connection URL in the ignored local `.env.staging.local` file with `DEPLOY_TARGET=staging`, then run `npm run db:migrate:staging`. The staging config rejects non-Neon and pooled hosts and does not read `.env.local`. Use Neon’s pooled URL later for the Vercel app runtime. Migrations `0015_next_solo.sql` and `0016_blushing_living_tribunal.sql` add portal rate-limit records and default new financial records to unconfirmed.
-4. Confirm uploads go to the private hosted bucket and cannot be opened with a public object URL.
+4. Confirm uploads appear in Cloudinary as `image/authenticated` assets and cannot be opened through a public asset URL. Verify the app can still open and download them through its authenticated routes.
 5. Test signup, email verification, password reset, portal email codes, portal expiry/revocation, uploads/downloads, AI review, reports, exports, and mobile layouts using fictional people and files.
 6. Test a database restore and the storage recovery process before calling the staging setup ready for a real-client pilot.
 

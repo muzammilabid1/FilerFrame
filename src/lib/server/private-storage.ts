@@ -1,4 +1,5 @@
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { v2 as cloudinary } from "cloudinary";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -8,16 +9,33 @@ import { store } from "@/lib/server/store";
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const allowedTypes = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
-type StorageProvider = "local" | "minio" | "s3";
+type StorageProvider = "local" | "minio" | "s3" | "cloudinary";
 type StoredStorageProvider = StorageProvider | "r2";
 
 const s3Clients = new Map<string, S3Client>();
 
 function configuredProvider(): StorageProvider {
   const provider = process.env.FILE_STORAGE_PROVIDER || "local";
-  if (provider !== "local" && provider !== "minio" && provider !== "s3")
-    throw new Error('FILE_STORAGE_PROVIDER must be "local", "minio", or "s3"');
+  if (provider !== "local" && provider !== "minio" && provider !== "s3" && provider !== "cloudinary")
+    throw new Error('FILE_STORAGE_PROVIDER must be "local", "minio", "s3", or "cloudinary"');
   return provider;
+}
+
+function getCloudinary() {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !apiSecret)
+    throw new Error("Cloudinary storage is missing its cloud name or credentials");
+  cloudinary.config({ cloud_name: cloudName, api_key: apiKey, api_secret: apiSecret, secure: true });
+  return cloudinary;
+}
+
+function cloudinaryFormat(contentType: string) {
+  if (contentType === "application/pdf") return "pdf";
+  if (contentType === "image/jpeg") return "jpg";
+  if (contentType === "image/png") return "png";
+  return "webp";
 }
 
 function getS3(provider: Exclude<StoredStorageProvider, "local">) {
@@ -100,15 +118,45 @@ async function putObject(
     await writeFile(path.join(root, objectKey), bytes, { flag: "wx", mode: 0o600 });
     return;
   }
+  if (provider === "cloudinary") {
+    await new Promise<void>((resolve, reject) => {
+      const upload = getCloudinary().uploader.upload_stream(
+        {
+          public_id: objectKey,
+          resource_type: "image",
+          type: "authenticated",
+          overwrite: false,
+        },
+        (error, result) => {
+          if (error) reject(error);
+          else if (!result?.public_id) reject(new Error("Cloudinary did not confirm the uploaded file"));
+          else resolve();
+        },
+      );
+      upload.end(Buffer.from(bytes));
+    });
+    return;
+  }
   const { client, bucket } = getS3(provider);
   await client.send(
     new PutObjectCommand({ Bucket: bucket, Key: objectKey, Body: bytes, ContentType: contentType }),
   );
 }
 
-async function getObject(provider: StoredStorageProvider, objectKey: string) {
+async function getObject(provider: StoredStorageProvider, objectKey: string, contentType: string) {
   if (provider === "local") {
     return readFile(/* turbopackIgnore: true */ path.resolve(storageRoot(), objectKey));
+  }
+  if (provider === "cloudinary") {
+    const url = getCloudinary().utils.private_download_url(objectKey, cloudinaryFormat(contentType), {
+      resource_type: "image",
+      type: "authenticated",
+      expires_at: Math.floor(Date.now() / 1000) + 60,
+      attachment: false,
+    });
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok) throw new Error(`Cloudinary download failed with status ${response.status}`);
+    return Buffer.from(await response.arrayBuffer());
   }
   const { client, bucket } = getS3(provider);
   const result = await client.send(new GetObjectCommand({ Bucket: bucket, Key: objectKey }));
@@ -119,6 +167,16 @@ async function getObject(provider: StoredStorageProvider, objectKey: string) {
 async function removeObject(provider: StoredStorageProvider, objectKey: string) {
   if (provider === "local") {
     await unlink(path.resolve(storageRoot(), objectKey)).catch(() => undefined);
+    return;
+  }
+  if (provider === "cloudinary") {
+    const result = await getCloudinary().uploader.destroy(objectKey, {
+      resource_type: "image",
+      type: "authenticated",
+      invalidate: true,
+    });
+    if (result.result !== "ok" && result.result !== "not found")
+      throw new Error("Cloudinary did not confirm file deletion");
     return;
   }
   const { client, bucket } = getS3(provider);
@@ -161,11 +219,12 @@ export async function readPrivateFile(workspaceId: string, fileId: string) {
   const provider: StoredStorageProvider =
     stored.storage_provider === "r2" ||
     stored.storage_provider === "s3" ||
-    stored.storage_provider === "minio"
+    stored.storage_provider === "minio" ||
+    stored.storage_provider === "cloudinary"
       ? stored.storage_provider
       : "local";
   try {
-    return { stored, bytes: await getObject(provider, stored.object_key) };
+    return { stored, bytes: await getObject(provider, stored.object_key, stored.content_type) };
   } catch (error) {
     const storageError = error as {
       name?: string;
@@ -199,7 +258,8 @@ export async function deletePrivateFile(
     const provider: StoredStorageProvider =
       stored.storage_provider === "r2" ||
       stored.storage_provider === "s3" ||
-      stored.storage_provider === "minio"
+      stored.storage_provider === "minio" ||
+      stored.storage_provider === "cloudinary"
         ? stored.storage_provider
         : "local";
     if (options.strict) await removeObject(provider, stored.object_key);
