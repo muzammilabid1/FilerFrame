@@ -69,40 +69,28 @@ export function ResetPasswordPage() {
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="reset-password">New password</Label>
-          <div className="relative">
-            <Lock
-              className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <PasswordInput
-              id="reset-password"
-              autoComplete="new-password"
-              autoFocus
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="h-12 pl-10"
-              required
-            />
-          </div>
+          <PasswordInput
+            id="reset-password"
+            autoComplete="new-password"
+            autoFocus
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="h-12"
+            required
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="reset-confirm">Confirm password</Label>
-          <div className="relative">
-            <Lock
-              className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <PasswordInput
-              id="reset-confirm"
-              autoComplete="new-password"
-              placeholder="••••••••"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              className="h-12 pl-10"
-              required
-            />
-          </div>
+          <PasswordInput
+            id="reset-confirm"
+            autoComplete="new-password"
+            placeholder="••••••••"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            className="h-12"
+            required
+          />
         </div>
         <SubmitButton busy={busy} busyLabel="Resetting...">
           Reset password

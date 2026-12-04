@@ -1,5 +1,5 @@
 "use client";
-import { Lock, Mail, UserPlus } from "lucide-react";
+import { Mail, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { AuthLayout } from "@/features/auth/components/AuthLayout";
@@ -166,21 +166,15 @@ export function RegisterPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="register-password">Password</Label>
-            <div className="relative">
-              <Lock
-                className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <PasswordInput
-                id="register-password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                className="h-12 pl-10"
-                minLength={12}
-                required
-              />
-            </div>
+            <PasswordInput
+              id="register-password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className="h-12"
+              minLength={12}
+              required
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="register-confirm">Confirm password</Label>

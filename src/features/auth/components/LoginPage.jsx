@@ -1,5 +1,5 @@
 "use client";
-import { Lock, LogIn, Mail } from "lucide-react";
+import { LogIn, Mail } from "lucide-react";
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { AuthLayout } from "@/features/auth/components/AuthLayout";
@@ -67,21 +67,15 @@ export function LoginPage() {
               Forgot password?
             </AuthLink>
           </div>
-          <div className="relative">
-            <Lock
-              className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <PasswordInput
-              id="login-password"
-              autoComplete="current-password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="h-12 pl-10"
-              required
-            />
-          </div>
+          <PasswordInput
+            id="login-password"
+            autoComplete="current-password"
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="h-12"
+            required
+          />
         </div>
         <SubmitButton busy={busy} busyLabel="Logging in...">
           Log in
