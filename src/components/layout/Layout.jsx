@@ -9,7 +9,7 @@ export default function Layout({ children }) {
 
   return (
     <div className="min-h-dvh bg-transparent">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[268px] border-r border-slate-900/30 bg-gradient-to-b from-[#202f4d] via-[#192740] to-[#142035] shadow-[8px_0_34px_-22px_rgba(20,32,53,0.48)] lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[clamp(224px,18.6vw,268px)] border-r border-slate-900/30 bg-gradient-to-b from-[#202f4d] via-[#192740] to-[#142035] shadow-[8px_0_34px_-22px_rgba(20,32,53,0.48)] lg:block">
         <AppSidebar />
       </aside>
 
@@ -33,7 +33,7 @@ export default function Layout({ children }) {
         </div>
       )}
 
-      <div className="flex min-w-0 flex-col lg:pl-[268px]">
+      <div className="flex min-w-0 flex-col lg:pl-[clamp(224px,18.6vw,268px)]">
         <AppTopbar onMenu={() => setMobileOpen(true)} />
         <main className="mx-auto w-full max-w-[1500px] flex-1 px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
           {children}
