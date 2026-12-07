@@ -159,13 +159,13 @@ export default function TasksPage() {
       </div>
 
       {view === "board" ? (
-        <div className="mx-[-0.25rem] flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-3 sm:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:pb-0">
+        <div className="mx-[-0.25rem] flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-3 sm:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:pb-0">
           {TASK_STATUSES.map((status) => {
             const columnTasks = filtered.filter((task) => task.status === status);
             return (
               <div
                 key={status}
-                className="w-[82vw] min-w-[260px] max-w-[360px] snap-start rounded-2xl border border-border bg-slate-50/70 p-2.5 lg:w-auto lg:max-w-none"
+                className="w-[82vw] min-w-[260px] max-w-[360px] snap-start rounded-2xl border border-border bg-slate-50/70 p-2.5 lg:min-w-0 lg:w-auto lg:max-w-none"
               >
                 <div className="mb-3 flex items-center justify-between rounded-xl bg-white/80 px-2.5 py-2 ring-1 ring-border/70">
                   <p className="flex items-center gap-2 text-[11.5px] font-semibold text-slate-700">

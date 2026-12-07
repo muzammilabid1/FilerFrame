@@ -14,10 +14,12 @@ export default function TaskCard({ task, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="gradient-hover w-full rounded-xl border border-border bg-white p-3 text-left hover:-translate-y-0.5"
+      className="gradient-hover w-full min-w-0 rounded-xl border border-border bg-white p-3 text-left hover:-translate-y-0.5"
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[12.5px] font-medium leading-snug text-ink">{task.title}</p>
+        <p className="min-w-0 flex-1 break-words text-[12.5px] font-medium leading-snug text-ink">
+          {task.title}
+        </p>
         <span
           className={cn("mt-1 h-2 w-2 shrink-0 rounded-full", PRIORITY_DOT[task.priority] || "bg-slate-300")}
         />
