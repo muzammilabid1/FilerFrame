@@ -3,7 +3,7 @@ import { buildHref } from "@/lib/navigation";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import { Bell, MessageCircle, Check, Clock, X, CalendarClock, Info, CircleAlert } from "lucide-react";
+import { Bell, MessageCircle, PhoneCall, Clock, CalendarClock, Info, CircleAlert } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "@/components/common/PageHeader";
 import SectionCard from "@/components/common/SectionCard";
@@ -109,19 +109,14 @@ export default function RemindersPage() {
     toast.success("WhatsApp opened with a prepared reminder — nothing is sent automatically");
   };
 
-  const dismiss = async (item) => {
-    await record(item, "Dismissed", `Dismissed at milestone: ${item.milestone}`);
-    toast.success("Reminder dismissed for this milestone");
+  const snooze = async (item) => {
+    await record(item, "Snoozed", "Snoozed until the next reminder milestone");
+    toast.success("Snoozed until the next reminder milestone");
   };
 
-  const postpone = async (item) => {
-    await record(item, "Postponed", "Postponed by the lawyer; next milestone will queue it again");
-    toast.success("Postponed — it returns at the next milestone");
-  };
-
-  const logFollowUp = async (item) => {
-    await record(item, "Follow-up logged", "Follow-up completed outside the portal");
-    toast.success("Follow-up logged");
+  const logContact = async (item) => {
+    await record(item, "Contact logged", "Lawyer contacted the client; reply status is not known");
+    toast.success("Client contact recorded");
   };
 
   return (
@@ -218,9 +213,9 @@ export default function RemindersPage() {
                       </span>
                       <span>Milestone: {item.milestone}</span>
                       {item.caseTitle && <span>· {item.caseTitle}</span>}
-                      {item.lastFollowUp && (
+                      {item.lastContact && (
                         <span className="text-slate-500">
-                          Last {item.lastFollowUpAction.toLowerCase()} {relative(item.lastFollowUp)}
+                          Last contact logged {relative(item.lastContact)}
                         </span>
                       )}
                     </p>
@@ -243,7 +238,7 @@ export default function RemindersPage() {
                         </Link>
                       </Button>
                     )}
-                    {!item.complete && (
+                    {!item.complete && item.eligible && (
                       <>
                         {item.kind !== "Tax case deadline" && (
                           <Button
@@ -258,30 +253,21 @@ export default function RemindersPage() {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => logFollowUp(item)}
+                          onClick={() => logContact(item)}
                           disabled={busyKey === item.key}
                           className="h-8 gap-1.5 text-[12px]"
                         >
-                          <Check className="h-3.5 w-3.5" /> Log follow-up
+                          <PhoneCall className="h-3.5 w-3.5" /> Log contact
                         </Button>
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => postpone(item)}
+                          onClick={() => snooze(item)}
                           disabled={busyKey === item.key}
                           className="h-8 gap-1.5 text-[12px]"
-                          title="Hide until the next milestone"
+                          title="Hide this reminder until its next milestone"
                         >
-                          <Clock className="h-3.5 w-3.5" /> Postpone
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => dismiss(item)}
-                          disabled={busyKey === item.key}
-                          className="h-8 gap-1.5 text-[12px] text-rose-600 hover:bg-rose-50 hover:text-rose-700"
-                        >
-                          <X className="h-3.5 w-3.5" /> Dismiss
+                          <Clock className="h-3.5 w-3.5" /> Snooze until next milestone
                         </Button>
                       </>
                     )}
@@ -304,12 +290,13 @@ export default function RemindersPage() {
       <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-border bg-white px-3.5 py-3">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
         <p className="text-[11.5px] leading-relaxed text-muted-foreground">
-          <span className="font-medium text-ink">How this works.</span> Eligibility is calculated from the
-          saved records themselves: a required item is chased at 7 days, 3 days, 1 day, on the due date and
-          once overdue, and it leaves the queue the moment it is received. Internal employee tasks are never
-          chased here, and no delivery status is claimed — every entry is a prepared WhatsApp draft or a
-          manually logged follow-up. Automatic sending would need a scheduler and the WhatsApp Business API,
-          which this prototype does not use.
+          <span className="font-medium text-ink">How this works.</span> A reminder can appear at 7 days, 3
+          days, 1 day, on the due date and once overdue. <span className="font-medium">Log contact</span>{" "}
+          records that you called or sent a message; it hides this milestone, but does not mean the client
+          replied or completed the request. The reminder can return at the next milestone.{" "}
+          <span className="font-medium">Snooze until next milestone</span> does the same temporary hiding
+          without recording client contact. WhatsApp only opens a draft; this app does not send messages or
+          track delivery or replies.
         </p>
       </div>
     </div>

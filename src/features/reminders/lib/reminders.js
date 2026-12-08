@@ -150,10 +150,14 @@ export function buildReminderQueue({
           (a, b) => new Date(b.occurred_at || b.created_date) - new Date(a.occurred_at || a.created_date),
         );
       const current = history.filter((log) => log.occurrence === occurrence);
-      const followUps = history.filter((log) => ["Follow-up logged", "WhatsApp opened"].includes(log.action));
-      const lastFollowUp = latest(followUps);
-      // A dismissed or postponed occurrence stays silent until the next milestone.
-      const silenced = current.some((log) => ["Dismissed", "Postponed", "Completed"].includes(log.action));
+      const contacts = history.filter((log) => ["Contact logged", "Follow-up logged"].includes(log.action));
+      const lastContact = latest(contacts);
+      // A contact or snooze quiets this occurrence; older dismiss/postpone logs stay compatible.
+      const silenced = current.some((log) =>
+        ["Contact logged", "Follow-up logged", "Snoozed", "Dismissed", "Postponed", "Completed"].includes(
+          log.action,
+        ),
+      );
 
       return {
         ...entry,
@@ -162,8 +166,7 @@ export function buildReminderQueue({
         occurrence,
         milestone: milestoneLabel(occurrence),
         status: entry.complete ? "Completed" : statusFor(days),
-        lastFollowUp: lastFollowUp?.occurred_at || lastFollowUp?.created_date || "",
-        lastFollowUpAction: lastFollowUp?.action || "",
+        lastContact: lastContact?.occurred_at || lastContact?.created_date || "",
         silenced,
         eligible: !entry.complete && occurrence !== null && !silenced,
       };
@@ -181,7 +184,7 @@ export const QUEUE_FILTERS = [
   { id: "today", label: "Due today" },
   { id: "upcoming", label: "Upcoming" },
   { id: "overdue", label: "Overdue" },
-  { id: "followed", label: "Follow-up logged" },
+  { id: "followed", label: "Contact logged" },
   { id: "completed", label: "Already completed" },
 ];
 
@@ -194,7 +197,7 @@ export const matchesQueueFilter = (item, filter) => {
     case "overdue":
       return !item.complete && item.status === "Overdue";
     case "followed":
-      return !!item.lastFollowUp;
+      return !!item.lastContact;
     case "completed":
       return item.complete;
     default:

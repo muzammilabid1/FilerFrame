@@ -73,7 +73,7 @@ export default function CommunicationPage() {
     setMessage(filled);
   }, [client?.id, activeCase?.id, templateId, language, pendingItems.join("|"), practiceName]);
 
-  const logMessage = async (status, followUp = false) => {
+  const logMessage = async (status, contactLogged = false) => {
     if (!client) return;
     await db.messages.create({
       client_id: client.id,
@@ -85,10 +85,10 @@ export default function CommunicationPage() {
       message,
       logged_by: lawyerName,
       status,
-      follow_up: followUp,
+      follow_up: contactLogged,
     });
     await logActivity({
-      action: followUp ? "Manual follow-up recorded" : "Client message prepared",
+      action: contactLogged ? "Client contact recorded" : "Client message prepared",
       detail: `${template.label} · ${client.name}`,
       entity_type: "request",
       client_id: client.id,
@@ -114,9 +114,9 @@ export default function CommunicationPage() {
     await logMessage("WhatsApp opened");
   };
 
-  const logFollowUp = async () => {
-    await logMessage("Follow-up logged", true);
-    toast.success("Follow-up recorded");
+  const logContact = async () => {
+    await logMessage("Contact logged", true);
+    toast.success("Client contact recorded");
   };
 
   return (
@@ -124,14 +124,15 @@ export default function CommunicationPage() {
       <PageHeader
         meta="Follow-ups"
         title="Communication centre"
-        description="Prepare consistent WhatsApp follow-ups in English, Urdu or Roman Urdu — then record what was actually sent."
+        description="Prepare a WhatsApp draft in English, Urdu or Roman Urdu, then record when you have actually contacted the client."
       />
 
       <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-3">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
         <p className="text-[11.5px] leading-relaxed text-sky-900">
-          Messages open in WhatsApp click-to-chat; nothing is sent automatically. There is no WhatsApp
-          Business API integration in Phase 1 — the log records what the lawyer did manually.
+          Open WhatsApp only prepares a draft; you must send it there. Use Log contact after you call or send
+          a message. It records your outreach, not delivery or a client reply. Replies are not synced from
+          WhatsApp.
         </p>
       </div>
 
@@ -220,8 +221,8 @@ export default function CommunicationPage() {
             >
               <MessageCircle className="h-4 w-4" /> Open WhatsApp
             </Button>
-            <Button onClick={logFollowUp} variant="outline" className="h-9 gap-1.5 text-[12.5px]">
-              <PhoneCall className="h-3.5 w-3.5" /> Log follow-up
+            <Button onClick={logContact} variant="outline" className="h-9 gap-1.5 text-[12.5px]">
+              <PhoneCall className="h-3.5 w-3.5" /> Log contact
             </Button>
           </div>
         </SectionCard>
@@ -257,7 +258,9 @@ export default function CommunicationPage() {
                       <StatusBadge status={entry.channel} dot={false} />
                     </div>
                     <p className="mt-0.5 text-[10.5px] text-muted-foreground">
-                      {entry.message_type} · {entry.language} · {relative(entry.created_date)}
+                      {entry.message_type} · {entry.language} ·{" "}
+                      {entry.status === "Follow-up logged" ? "Contact logged" : entry.status} ·{" "}
+                      {relative(entry.created_date)}
                     </p>
                     <p className="mt-1 line-clamp-2 text-[11px] text-slate-500">
                       {entry.message.slice(0, 140)}…

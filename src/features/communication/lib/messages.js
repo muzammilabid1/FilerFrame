@@ -104,6 +104,6 @@ export async function logCommunication({
     message,
     logged_by: actor,
     status,
-    follow_up: status === "Follow-up logged",
+    follow_up: ["Contact logged", "Follow-up logged"].includes(status),
   });
 }
