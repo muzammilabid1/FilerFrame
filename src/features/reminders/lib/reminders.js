@@ -1,7 +1,7 @@
 // Rules for the manual Reminder Queue. Everything is derived from saved
 // records, so the same rules can later be driven by a scheduler or the WhatsApp
 // Business API without changing what a reminder means.
-import { daysUntil } from "../../../lib/format.js";
+import { daysUntil, todayISO } from "../../../lib/format.js";
 
 // Only requests that are actually with the client are chased.
 export const OPEN_REQUEST_STATUSES = [
@@ -37,6 +37,23 @@ export const occurrenceFor = (days) => {
 
 export const milestoneLabel = (occurrence) =>
   MILESTONES.find((milestone) => milestone.key === occurrence)?.label || "No deadline set";
+
+const shiftDate = (value, days) => {
+  const date = new Date(`${String(value).slice(0, 10)}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime())) return "";
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+
+export const nextReminderInfo = (days, dueDate) => {
+  if (days === null || !dueDate) return null;
+  if (days > 7) return { date: shiftDate(dueDate, -7), label: "7 days before the deadline" };
+  if (days > 3) return { date: shiftDate(dueDate, -3), label: "3 days before the deadline" };
+  if (days > 1) return { date: shiftDate(dueDate, -1), label: "1 day before the deadline" };
+  if (days === 1) return { date: dueDate, label: "On the deadline" };
+  if (days === 0) return { date: shiftDate(dueDate, 1), label: "Tomorrow, if still open" };
+  return { date: shiftDate(todayISO(), 1), label: "Tomorrow, if still overdue" };
+};
 
 const latest = (logs) =>
   logs.reduce((newest, log) => {
@@ -144,12 +161,20 @@ export function buildReminderQueue({
     .map((entry) => {
       const days = daysUntil(entry.dueDate);
       const occurrence = occurrenceFor(days);
+      const occurrenceId = occurrence === "overdue" ? `overdue:${todayISO()}` : occurrence;
+      const nextReminder = nextReminderInfo(days, entry.dueDate);
       const history = logs
         .filter((log) => log.reminder_key === entry.key)
         .sort(
           (a, b) => new Date(b.occurred_at || b.created_date) - new Date(a.occurred_at || a.created_date),
         );
-      const current = history.filter((log) => log.occurrence === occurrence);
+      const current = history.filter((log) => {
+        if (log.occurrence === occurrenceId) return true;
+        if (log.occurrence !== occurrence) return false;
+        if (occurrence !== "overdue") return true;
+        const loggedOn = (log.occurred_at || log.created_date || "").slice(0, 10);
+        return loggedOn === todayISO();
+      });
       const contacts = history.filter((log) => ["Contact logged", "Follow-up logged"].includes(log.action));
       const lastContact = latest(contacts);
       // A contact or snooze quiets this occurrence; older dismiss/postpone logs stay compatible.
@@ -164,7 +189,9 @@ export function buildReminderQueue({
         days,
         daysLabel: entry.complete ? "Received" : daysLabel(days),
         occurrence,
+        occurrenceId,
         milestone: milestoneLabel(occurrence),
+        nextReminder,
         status: entry.complete ? "Completed" : statusFor(days),
         lastContact: lastContact?.occurred_at || lastContact?.created_date || "",
         silenced,

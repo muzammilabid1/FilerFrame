@@ -48,14 +48,14 @@ export default function RemindersPage() {
     actionable: queue.filter((item) => item.eligible).length,
   };
 
-  // Every action is recorded against the current milestone only, so the same
-  // reminder can never be queued twice for the same occurrence.
+  // Record each action against the current reminder stage. Overdue actions are
+  // keyed by date, so an overdue item can return the following day.
   const record = async (item, action, note = "") => {
     setBusyKey(item.key);
     try {
       await db.reminderLogs.create({
         reminder_key: item.key,
-        occurrence: item.occurrence || "none",
+        occurrence: item.occurrenceId || item.occurrence || "none",
         action,
         client_id: item.clientId,
         client_name: item.clientName,
@@ -110,8 +110,13 @@ export default function RemindersPage() {
   };
 
   const snooze = async (item) => {
-    await record(item, "Snoozed", "Snoozed until the next reminder milestone");
-    toast.success("Snoozed until the next reminder milestone");
+    if (!item.nextReminder?.date) return;
+    await record(
+      item,
+      "Snoozed",
+      `Hidden until ${item.nextReminder.label} (${fmtDate(item.nextReminder.date)})`,
+    );
+    toast.success(`Reminder hidden until ${fmtDate(item.nextReminder.date)}`);
   };
 
   const logContact = async (item) => {
@@ -211,7 +216,12 @@ export default function RemindersPage() {
                       <span className={item.status === "Overdue" ? "font-medium text-rose-600" : ""}>
                         {item.daysLabel}
                       </span>
-                      <span>Milestone: {item.milestone}</span>
+                      <span>Reminder stage: {item.milestone}</span>
+                      {item.nextReminder?.date && (
+                        <span className="font-medium text-slate-600">
+                          Next reminder: {item.nextReminder.label} ({fmtDate(item.nextReminder.date)})
+                        </span>
+                      )}
                       {item.caseTitle && <span>· {item.caseTitle}</span>}
                       {item.lastContact && (
                         <span className="text-slate-500">
@@ -259,16 +269,18 @@ export default function RemindersPage() {
                         >
                           <PhoneCall className="h-3.5 w-3.5" /> Log contact
                         </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => snooze(item)}
-                          disabled={busyKey === item.key}
-                          className="h-8 gap-1.5 text-[12px]"
-                          title="Hide this reminder until its next milestone"
-                        >
-                          <Clock className="h-3.5 w-3.5" /> Snooze until next milestone
-                        </Button>
+                        {item.nextReminder?.date && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => snooze(item)}
+                            disabled={busyKey === item.key}
+                            className="h-8 gap-1.5 text-[12px]"
+                            title={`Hide until ${item.nextReminder.label} (${fmtDate(item.nextReminder.date)})`}
+                          >
+                            <Clock className="h-3.5 w-3.5" /> Hide until {fmtDate(item.nextReminder.date)}
+                          </Button>
+                        )}
                       </>
                     )}
                   </div>
@@ -293,10 +305,11 @@ export default function RemindersPage() {
           <span className="font-medium text-ink">How this works.</span> A reminder can appear at 7 days, 3
           days, 1 day, on the due date and once overdue. <span className="font-medium">Log contact</span>{" "}
           records that you called or sent a message; it hides this milestone, but does not mean the client
-          replied or completed the request. The reminder can return at the next milestone.{" "}
-          <span className="font-medium">Snooze until next milestone</span> does the same temporary hiding
-          without recording client contact. WhatsApp only opens a draft; this app does not send messages or
-          track delivery or replies.
+          replied or completed the request. The next reminder date is shown on each item.{" "}
+          <span className="font-medium">Hide until [date]</span> temporarily removes that item until the
+          displayed date; overdue items can return the following day. The queue recalculates when you open or
+          refresh it and does not send automatic notifications. WhatsApp only opens a draft; this app does not
+          send messages or track delivery or replies.
         </p>
       </div>
     </div>
