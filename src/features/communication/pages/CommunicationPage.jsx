@@ -75,7 +75,7 @@ export default function CommunicationPage() {
 
   const logMessage = async (status, contactLogged = false) => {
     if (!client) return;
-    await db.messages.create({
+    const savedMessage = await db.messages.create({
       client_id: client.id,
       client_name: client.name,
       case_id: activeCase?.id || "",
@@ -96,6 +96,7 @@ export default function CommunicationPage() {
       case_id: activeCase?.id || "",
     });
     invalidate(["messages", "activity"]);
+    return savedMessage;
   };
 
   const copy = async () => {
@@ -115,8 +116,44 @@ export default function CommunicationPage() {
   };
 
   const logContact = async () => {
-    await logMessage("Contact logged", true);
-    toast.success("Client contact recorded");
+    const contactEntry = await logMessage("Contact logged", true);
+    toast.success("Client contact recorded", {
+      duration: 12000,
+      action: {
+        label: "Undo",
+        onClick: () => void undoContact(contactEntry),
+      },
+    });
+  };
+
+  const undoContact = async (contactEntry) => {
+    if (!contactEntry?.id) return;
+    try {
+      await db.messages.create({
+        client_id: contactEntry.client_id,
+        client_name: contactEntry.client_name,
+        case_id: contactEntry.case_id || "",
+        channel: contactEntry.channel || "WhatsApp",
+        message_type: contactEntry.message_type || "Client contact",
+        language: contactEntry.language || "English",
+        message: `Correction: contact entry ${contactEntry.id} was logged by mistake and has been undone.`,
+        logged_by: lawyerName,
+        status: "Contact log undone",
+        follow_up: false,
+      });
+      await logActivity({
+        action: "Client contact log corrected",
+        detail: `Mistaken contact entry undone · ${contactEntry.client_name}`,
+        entity_type: "request",
+        client_id: contactEntry.client_id,
+        client_name: contactEntry.client_name,
+        case_id: contactEntry.case_id || "",
+      });
+      invalidate(["messages", "activity"]);
+      toast.success("Contact entry undone; the correction is saved in the history");
+    } catch {
+      toast.error("Could not undo this contact entry. Please try again.");
+    }
   };
 
   return (

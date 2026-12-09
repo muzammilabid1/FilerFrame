@@ -53,7 +53,7 @@ export default function RemindersPage() {
   const record = async (item, action, note = "") => {
     setBusyKey(item.key);
     try {
-      await db.reminderLogs.create({
+      const savedLog = await db.reminderLogs.create({
         reminder_key: item.key,
         occurrence: item.occurrenceId || item.occurrence || "none",
         action,
@@ -77,6 +77,7 @@ export default function RemindersPage() {
         case_id: item.caseId || null,
       });
       invalidate(["reminders", "activity"]);
+      return savedLog;
     } finally {
       setBusyKey("");
     }
@@ -120,8 +121,32 @@ export default function RemindersPage() {
   };
 
   const logContact = async (item) => {
-    await record(item, "Contact logged", "Lawyer contacted the client; reply status is not known");
-    toast.success("Client contact recorded");
+    const contactLog = await record(
+      item,
+      "Contact logged",
+      "Lawyer contacted the client; reply status is not known",
+    );
+    toast.success("Client contact recorded", {
+      duration: 12000,
+      action: {
+        label: "Undo",
+        onClick: () => void undoContact(item, contactLog),
+      },
+    });
+  };
+
+  const undoContact = async (item, contactLog) => {
+    if (!contactLog?.id) return;
+    try {
+      await record(
+        { ...item, occurrence: contactLog.occurrence, occurrenceId: contactLog.occurrence },
+        "Contact log undone",
+        `Reverses reminder log: ${contactLog.id}`,
+      );
+      toast.success("Contact entry undone; the correction is saved in the history");
+    } catch {
+      toast.error("Could not undo this contact entry. Please try again.");
+    }
   };
 
   return (

@@ -26,6 +26,7 @@ const STATUS_TONE = {
   "No deadline": "slate",
   "Follow-up logged": "teal",
   "Contact logged": "teal",
+  "Contact log undone": "slate",
   "WhatsApp opened": "teal",
   Dismissed: "slate",
   Postponed: "amber",

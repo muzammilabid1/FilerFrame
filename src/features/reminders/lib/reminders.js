@@ -168,6 +168,12 @@ export function buildReminderQueue({
         .sort(
           (a, b) => new Date(b.occurred_at || b.created_date) - new Date(a.occurred_at || a.created_date),
         );
+      const reversedContactIds = new Set(
+        history
+          .filter((log) => log.action === "Contact log undone")
+          .map((log) => log.note?.match(/^Reverses reminder log: (.+)$/)?.[1])
+          .filter(Boolean),
+      );
       const current = history.filter((log) => {
         if (log.occurrence === occurrenceId) return true;
         if (log.occurrence !== occurrence) return false;
@@ -175,13 +181,14 @@ export function buildReminderQueue({
         const loggedOn = (log.occurred_at || log.created_date || "").slice(0, 10);
         return loggedOn === todayISO();
       });
-      const contacts = history.filter((log) => ["Contact logged", "Follow-up logged"].includes(log.action));
+      const isActiveContact = (log) =>
+        ["Contact logged", "Follow-up logged"].includes(log.action) && !reversedContactIds.has(log.id);
+      const contacts = history.filter(isActiveContact);
       const lastContact = latest(contacts);
       // A contact or snooze quiets this occurrence; older dismiss/postpone logs stay compatible.
-      const silenced = current.some((log) =>
-        ["Contact logged", "Follow-up logged", "Snoozed", "Dismissed", "Postponed", "Completed"].includes(
-          log.action,
-        ),
+      const silenced = current.some(
+        (log) =>
+          isActiveContact(log) || ["Snoozed", "Dismissed", "Postponed", "Completed"].includes(log.action),
       );
 
       return {
