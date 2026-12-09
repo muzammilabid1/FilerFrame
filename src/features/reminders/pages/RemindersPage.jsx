@@ -67,15 +67,19 @@ export default function RemindersPage() {
         actor: lawyerName,
         occurred_at: new Date().toISOString(),
       });
-      await logActivity({
-        action: `Reminder ${action.toLowerCase()}`,
-        detail: `${item.clientName} · ${item.label}`,
-        entity_type: item.kind === "Tax case deadline" ? "case" : "request",
-        entity_id: item.kind === "Tax case deadline" ? item.caseId : item.requestId || item.key,
-        client_id: item.clientId,
-        client_name: item.clientName,
-        case_id: item.caseId || null,
-      });
+      try {
+        await logActivity({
+          action: `Reminder ${action.toLowerCase()}`,
+          detail: `${item.clientName} · ${item.label}`,
+          entity_type: item.kind === "Tax case deadline" ? "case" : "request",
+          entity_id: item.kind === "Tax case deadline" ? item.caseId : item.requestId || item.key,
+          client_id: item.clientId,
+          client_name: item.clientName,
+          case_id: item.caseId || null,
+        });
+      } catch {
+        toast.warning("Reminder action saved, but its activity entry could not be recorded.");
+      }
       invalidate(["reminders", "activity"]);
       return savedLog;
     } finally {
@@ -308,6 +312,18 @@ export default function RemindersPage() {
                         )}
                       </>
                     )}
+                    {item.lastContactLog && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => undoContact(item, item.lastContactLog)}
+                        disabled={busyKey === item.key}
+                        className="h-8 gap-1.5 text-[12px] text-slate-600"
+                        title="Correct a contact log that was entered by mistake"
+                      >
+                        Undo contact log
+                      </Button>
+                    )}
                   </div>
                 </div>
               </li>
@@ -334,7 +350,8 @@ export default function RemindersPage() {
           <span className="font-medium">Hide until [date]</span> temporarily removes that item until the
           displayed date; overdue items can return the following day. The queue recalculates when you open or
           refresh it and does not send automatic notifications. WhatsApp only opens a draft; this app does not
-          send messages or track delivery or replies.
+          send messages or track delivery or replies. To correct a contact later, choose the Contact logged
+          filter and use Undo contact log.
         </p>
       </div>
     </div>

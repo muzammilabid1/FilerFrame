@@ -201,6 +201,7 @@ export function buildReminderQueue({
         nextReminder,
         status: entry.complete ? "Completed" : statusFor(days),
         lastContact: lastContact?.occurred_at || lastContact?.created_date || "",
+        lastContactLog: lastContact,
         silenced,
         eligible: !entry.complete && occurrence !== null && !silenced,
       };

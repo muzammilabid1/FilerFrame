@@ -1,5 +1,11 @@
 # Feature status and remaining work
 
+## Contact-log corrections and activity retention — 9 December 2026
+
+Reminder Queue and Communication Centre contact entries can be corrected later with **Undo contact log**. The correction is appended to history; it does not erase the original record. Reminder Queue corrections are available in the **Contact logged** filter, while Communication Centre corrections are available beside the entry in **Recent communications**. The short-lived Undo toast remains as a quicker option.
+
+`ActivityLog` records selected user-facing actions when the app explicitly writes an activity entry; it is not a complete record of every database change or page view. No automatic age-based cleanup was found. Entries remain while the workspace exists unless someone with database access removes them; deleting a workspace cascades to its activity rows. Dashboard and detail pages show only a limited recent portion of the records.
+
 ## Hosted Cloudinary storage integration - 4 December 2026
 
 Added Cloudinary as a hosted file-storage provider while keeping local disk, MinIO, and S3-compatible providers available. New Cloudinary uploads use authenticated assets, and the existing workspace-authorized file route retrieves them through a short-lived signed download URL. Cloudinary credentials remain server-only. Local Cloudinary credentials and a private PDF upload/download probe were verified; Vercel variables and the full hosted FilerFrame upload/download flow still need verification.

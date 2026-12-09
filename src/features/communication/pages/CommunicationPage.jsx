@@ -37,6 +37,22 @@ export default function CommunicationPage() {
   const [language, setLanguage] = useState("English");
   const [message, setMessage] = useState("");
   const [copied, setCopied] = useState(false);
+  const [undoingContactId, setUndoingContactId] = useState("");
+  const reversedContactIds = useMemo(
+    () =>
+      new Set(
+        messages
+          .filter((entry) => entry.status === "Contact log undone")
+          .map(
+            (entry) =>
+              entry.message.match(
+                /^Correction: contact entry (.+) was logged by mistake and has been undone\.$/,
+              )?.[1],
+          )
+          .filter(Boolean),
+      ),
+    [messages],
+  );
 
   const activeClientId = clientId || clients[0]?.id || "";
   const client = clients.find((item) => item.id === activeClientId);
@@ -127,7 +143,8 @@ export default function CommunicationPage() {
   };
 
   const undoContact = async (contactEntry) => {
-    if (!contactEntry?.id) return;
+    if (!contactEntry?.id || undoingContactId === contactEntry.id) return;
+    setUndoingContactId(contactEntry.id);
     try {
       await db.messages.create({
         client_id: contactEntry.client_id,
@@ -141,6 +158,15 @@ export default function CommunicationPage() {
         status: "Contact log undone",
         follow_up: false,
       });
+      invalidate(["messages", "activity"]);
+      toast.success("Contact entry undone; the correction is saved in the history");
+    } catch {
+      toast.error("Could not undo this contact entry. Please try again.");
+      return;
+    } finally {
+      setUndoingContactId("");
+    }
+    try {
       await logActivity({
         action: "Client contact log corrected",
         detail: `Mistaken contact entry undone · ${contactEntry.client_name}`,
@@ -149,10 +175,9 @@ export default function CommunicationPage() {
         client_name: contactEntry.client_name,
         case_id: contactEntry.case_id || "",
       });
-      invalidate(["messages", "activity"]);
-      toast.success("Contact entry undone; the correction is saved in the history");
+      invalidate(["activity"]);
     } catch {
-      toast.error("Could not undo this contact entry. Please try again.");
+      toast.warning("Contact correction was saved, but its activity entry could not be recorded.");
     }
   };
 
@@ -302,6 +327,18 @@ export default function CommunicationPage() {
                     <p className="mt-1 line-clamp-2 text-[11px] text-slate-500">
                       {entry.message.slice(0, 140)}…
                     </p>
+                    {["Contact logged", "Follow-up logged"].includes(entry.status) &&
+                      !reversedContactIds.has(entry.id) && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="mt-1 h-7 px-2 text-[11px]"
+                          disabled={undoingContactId === entry.id}
+                          onClick={() => undoContact(entry)}
+                        >
+                          Undo contact log
+                        </Button>
+                      )}
                   </li>
                 ))}
               </ul>
