@@ -351,6 +351,7 @@ export const communicationLogTable = pgTable(
     logged_by: text("logged_by"),
     status: text("status").default("Drafted"),
     follow_up: boolean("follow_up").default(false),
+    reverses_id: text("reverses_id"),
   },
   (table) => [
     index("CommunicationLog_client_id_idx").on(table.client_id),
@@ -723,6 +724,11 @@ export const reminderLogTable = pgTable(
       onDelete: "set null",
       onUpdate: "cascade",
     }),
+    communication_log_id: text("communication_log_id").references(() => communicationLogTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    reverses_id: text("reverses_id"),
     item_label: text("item_label"),
     due_date: date("due_date", { mode: "date" }),
     note: text("note"),
@@ -734,6 +740,8 @@ export const reminderLogTable = pgTable(
     index("ReminderLog_case_id_idx").on(table.case_id),
     index("ReminderLog_request_id_idx").on(table.request_id),
     index("ReminderLog_workspace_id_idx").on(table.workspace_id),
+    uniqueIndex("ReminderLog_communication_log_id_key").on(table.communication_log_id),
+    index("ReminderLog_reverses_id_idx").on(table.reverses_id),
   ],
 );
 

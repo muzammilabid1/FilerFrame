@@ -125,31 +125,42 @@ export default function RemindersPage() {
   };
 
   const logContact = async (item) => {
-    const contactLog = await record(
-      item,
-      "Contact logged",
-      "Lawyer contacted the client; reply status is not known",
-    );
-    toast.success("Client contact recorded", {
-      duration: 12000,
-      action: {
-        label: "Undo",
-        onClick: () => void undoContact(item, contactLog),
-      },
-    });
+    setBusyKey(item.key);
+    try {
+      const { reminderLog } = await db.reminderContacts.log({
+        reminderKey: item.key,
+        occurrence: item.occurrenceId || item.occurrence || "none",
+        channel: "Manual contact",
+        messageType: "Reminder follow-up",
+        language: "English",
+        message: `Contact logged for reminder: ${item.label}. This records outreach only; a client reply is not confirmed.`,
+      });
+      invalidate(["reminders", "messages", "activity"]);
+      toast.success("Contact recorded in the reminder and communication histories", {
+        duration: 12000,
+        action: {
+          label: "Undo",
+          onClick: () => void undoContact(item, reminderLog),
+        },
+      });
+    } catch (error) {
+      toast.error(error.message || "Could not record contact. Refresh and try again.");
+    } finally {
+      setBusyKey("");
+    }
   };
 
   const undoContact = async (item, contactLog) => {
     if (!contactLog?.id) return;
+    setBusyKey(item.key);
     try {
-      await record(
-        { ...item, occurrence: contactLog.occurrence, occurrenceId: contactLog.occurrence },
-        "Contact log undone",
-        `Reverses reminder log: ${contactLog.id}`,
-      );
+      await db.reminderContacts.undo({ reminderLogId: contactLog.id });
+      invalidate(["reminders", "messages", "activity"]);
       toast.success("Contact entry undone; the correction is saved in the history");
     } catch {
       toast.error("Could not undo this contact entry. Please try again.");
+    } finally {
+      setBusyKey("");
     }
   };
 
@@ -346,12 +357,12 @@ export default function RemindersPage() {
           <span className="font-medium text-ink">How this works.</span> A reminder can appear at 7 days, 3
           days, 1 day, on the due date and once overdue. <span className="font-medium">Log contact</span>{" "}
           records that you called or sent a message; it hides this milestone, but does not mean the client
-          replied or completed the request. The next reminder date is shown on each item.{" "}
-          <span className="font-medium">Hide until [date]</span> temporarily removes that item until the
-          displayed date; overdue items can return the following day. The queue recalculates when you open or
-          refresh it and does not send automatic notifications. WhatsApp only opens a draft; this app does not
-          send messages or track delivery or replies. To correct a contact later, choose the Contact logged
-          filter and use Undo contact log.
+          replied or completed the request. It also appears in Communication Centre's recent history. The next
+          reminder date is shown on each item. <span className="font-medium">Hide until [date]</span>{" "}
+          temporarily removes that item until the displayed date; overdue items can return the following day.
+          The queue recalculates when you open or refresh it and does not send automatic notifications.
+          WhatsApp only opens a draft; this app does not send messages or track delivery or replies. To
+          correct a contact later, choose the Contact logged filter and use Undo contact log.
         </p>
       </div>
     </div>

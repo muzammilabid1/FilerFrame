@@ -44,6 +44,18 @@ export const db = {
   deadlines: createEntityClient("deadlines"),
   messages: createEntityClient("messages"),
   reminderLogs: createEntityClient("reminderLogs"),
+  reminderContacts: {
+    log: (data) =>
+      request("/api/reminders/contact", {
+        method: "POST",
+        body: JSON.stringify({ operation: "log", data }),
+      }),
+    undo: (data) =>
+      request("/api/reminders/contact", {
+        method: "POST",
+        body: JSON.stringify({ operation: "undo", ...data }),
+      }),
+  },
   reconciliations: createEntityClient("reconciliations"),
   financials: createEntityClient("financials"),
   activity: createEntityClient("activity"),

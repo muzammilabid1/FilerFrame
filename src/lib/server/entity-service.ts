@@ -144,6 +144,11 @@ function safeResponse(resource: string, record: Record<string, unknown>) {
     delete result.token_hash;
   }
   if (resource === "portalAccessLogs") delete result.token_hash;
+  if (resource === "messages") delete result.reverses_id;
+  if (resource === "reminderLogs") {
+    delete result.communication_log_id;
+    delete result.reverses_id;
+  }
   if (resource === "documents") {
     result.has_file = !!record.file_uri || !!record.file_url;
     delete result.file_uri;

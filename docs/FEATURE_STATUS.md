@@ -1,5 +1,9 @@
 # Feature status and remaining work
 
+## Reminder and communication contact sync - 14 December 2026
+
+Logging contact from Reminder Queue now creates a matching Communication Centre history entry. From Communication Centre, a professional can optionally select an outstanding reminder before logging contact; that updates both histories. Leaving the reminder choice blank records general contact without changing the queue. Undo appends correction entries to both histories when the original contact was linked. Opening a WhatsApp draft still does not count as contact. Drizzle migration 0017 was applied to the Neon branch configured locally; verify Vercel uses that same branch before relying on this feature there.
+
 ## Contact-log corrections and activity retention — 9 December 2026
 
 Reminder Queue and Communication Centre contact entries can be corrected later with **Undo contact log**. The correction is appended to history; it does not erase the original record. Reminder Queue corrections are available in the **Contact logged** filter, while Communication Centre corrections are available beside the entry in **Recent communications**. The short-lived Undo toast remains as a quicker option.

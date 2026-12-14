@@ -18,6 +18,7 @@ import {
   outstandingRequestItems,
   requestsForCase,
 } from "@/features/communication/lib/case-request";
+import { buildReminderQueue } from "@/features/reminders/lib/reminders";
 import ClientLinkCard from "@/features/requests/components/ClientLinkCard";
 import { fmtDate, relative } from "@/lib/format";
 
@@ -29,14 +30,24 @@ export default function CommunicationPage() {
   const { data: cases = [] } = useCollection("cases", db.cases);
   const { data: requests = [] } = useCollection("requests", db.requests);
   const { data: messages = [] } = useCollection("messages", db.messages);
+  const { data: deadlines = [] } = useCollection("deadlines", db.deadlines);
+  const { data: notices = [] } = useCollection("notices", db.notices);
+  const { data: reminderLogs = [] } = useCollection(
+    "reminders",
+    db.reminderLogs,
+    {},
+    { sort: "-occurred_at", limit: 400 },
+  );
   const invalidate = useInvalidate();
 
   const [clientId, setClientId] = useState("");
   const [caseId, setCaseId] = useState("");
   const [templateId, setTemplateId] = useState("initial");
   const [language, setLanguage] = useState("English");
+  const [relatedReminderKey, setRelatedReminderKey] = useState("");
   const [message, setMessage] = useState("");
   const [copied, setCopied] = useState(false);
+  const [savingContact, setSavingContact] = useState(false);
   const [undoingContactId, setUndoingContactId] = useState("");
   const reversedContactIds = useMemo(
     () =>
@@ -58,10 +69,23 @@ export default function CommunicationPage() {
   const client = clients.find((item) => item.id === activeClientId);
   const clientCases = cases.filter((item) => item.client_id === activeClientId);
   const activeCase = clientCases.find((item) => item.id === caseId) || clientCases[0];
+  const reminderQueue = useMemo(
+    () => buildReminderQueue({ requests, deadlines, notices, cases, logs: reminderLogs }),
+    [requests, deadlines, notices, cases, reminderLogs],
+  );
+  const reminderOptions = reminderQueue.filter(
+    (item) =>
+      item.clientId === activeClientId && item.eligible && (!item.caseId || item.caseId === activeCase?.id),
+  );
+  const relatedReminder = reminderOptions.find((item) => item.key === relatedReminderKey);
   const template = MESSAGE_TEMPLATES.find((item) => item.id === templateId) || MESSAGE_TEMPLATES[0];
   const caseRequests = requestsForCase(requests, activeClientId, activeCase?.id);
   const openRequest = firstOpenRequest(caseRequests);
   const selectedRequest = openRequest || caseRequests[0];
+
+  useEffect(() => {
+    setRelatedReminderKey("");
+  }, [activeClientId, activeCase?.id]);
 
   const pendingItems = useMemo(() => {
     if (openRequest) {
@@ -132,52 +156,59 @@ export default function CommunicationPage() {
   };
 
   const logContact = async () => {
-    const contactEntry = await logMessage("Contact logged", true);
-    toast.success("Client contact recorded", {
-      duration: 12000,
-      action: {
-        label: "Undo",
-        onClick: () => void undoContact(contactEntry),
-      },
-    });
+    if (!client || savingContact) return;
+    if (relatedReminderKey && !relatedReminder) {
+      toast.error("That reminder changed or was handled. Refresh this page and choose it again.");
+      return;
+    }
+    setSavingContact(true);
+    try {
+      let contactEntry;
+      if (relatedReminder) {
+        const result = await db.reminderContacts.log({
+          reminderKey: relatedReminder.key,
+          occurrence: relatedReminder.occurrenceId || relatedReminder.occurrence || "none",
+          channel: "WhatsApp",
+          messageType: template.label,
+          language,
+          message,
+        });
+        contactEntry = result.communication;
+        invalidate(["messages", "reminders", "activity"]);
+      } else {
+        contactEntry = await logMessage("Contact logged", true);
+      }
+      toast.success(
+        relatedReminder
+          ? "Contact recorded in Communication Centre and the selected reminder"
+          : "Client contact recorded; no reminder was changed",
+        {
+          duration: 12000,
+          action: {
+            label: "Undo",
+            onClick: () => void undoContact(contactEntry),
+          },
+        },
+      );
+    } catch (error) {
+      toast.error(error.message || "Could not record contact. Please try again.");
+    } finally {
+      setSavingContact(false);
+    }
   };
 
   const undoContact = async (contactEntry) => {
     if (!contactEntry?.id || undoingContactId === contactEntry.id) return;
     setUndoingContactId(contactEntry.id);
     try {
-      await db.messages.create({
-        client_id: contactEntry.client_id,
-        client_name: contactEntry.client_name,
-        case_id: contactEntry.case_id || "",
-        channel: contactEntry.channel || "WhatsApp",
-        message_type: contactEntry.message_type || "Client contact",
-        language: contactEntry.language || "English",
-        message: `Correction: contact entry ${contactEntry.id} was logged by mistake and has been undone.`,
-        logged_by: lawyerName,
-        status: "Contact log undone",
-        follow_up: false,
-      });
-      invalidate(["messages", "activity"]);
+      await db.reminderContacts.undo({ communicationLogId: contactEntry.id });
+      invalidate(["messages", "reminders", "activity"]);
       toast.success("Contact entry undone; the correction is saved in the history");
     } catch {
       toast.error("Could not undo this contact entry. Please try again.");
       return;
     } finally {
       setUndoingContactId("");
-    }
-    try {
-      await logActivity({
-        action: "Client contact log corrected",
-        detail: `Mistaken contact entry undone · ${contactEntry.client_name}`,
-        entity_type: "request",
-        client_id: contactEntry.client_id,
-        client_name: contactEntry.client_name,
-        case_id: contactEntry.case_id || "",
-      });
-      invalidate(["activity"]);
-    } catch {
-      toast.warning("Contact correction was saved, but its activity entry could not be recorded.");
     }
   };
 
@@ -194,7 +225,8 @@ export default function CommunicationPage() {
         <p className="text-[11.5px] leading-relaxed text-sky-900">
           Open WhatsApp only prepares a draft; you must send it there. Use Log contact after you call or send
           a message. It records your outreach, not delivery or a client reply. Replies are not synced from
-          WhatsApp.
+          WhatsApp. Select a related reminder only when the contact was about that item; leaving it blank
+          keeps the reminder queue unchanged.
         </p>
       </div>
 
@@ -244,6 +276,26 @@ export default function CommunicationPage() {
                 ))}
               </select>
             </label>
+            <label className="block sm:col-span-2">
+              <span className="mb-1.5 block text-[11.5px] font-medium text-slate-600">
+                Related reminder <span className="font-normal text-muted-foreground">(optional)</span>
+              </span>
+              <select
+                value={relatedReminderKey}
+                onChange={(event) => setRelatedReminderKey(event.target.value)}
+                className={inputClass}
+              >
+                <option value="">General contact — leave reminders unchanged</option>
+                {reminderOptions.map((item) => (
+                  <option key={item.key} value={item.key}>
+                    {item.kind}: {item.label} — {item.dueDate ? fmtDate(item.dueDate) : "no deadline"}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1.5 text-[10.5px] leading-relaxed text-muted-foreground">
+                Choose a reminder only when this contact was about that item. Logging it updates both pages.
+              </p>
+            </label>
           </div>
 
           <div className="mt-3 flex rounded-lg border border-border bg-white p-0.5">
@@ -283,7 +335,12 @@ export default function CommunicationPage() {
             >
               <MessageCircle className="h-4 w-4" /> Open WhatsApp
             </Button>
-            <Button onClick={logContact} variant="outline" className="h-9 gap-1.5 text-[12.5px]">
+            <Button
+              onClick={logContact}
+              disabled={savingContact}
+              variant="outline"
+              className="h-9 gap-1.5 text-[12.5px]"
+            >
               <PhoneCall className="h-3.5 w-3.5" /> Log contact
             </Button>
           </div>
@@ -308,7 +365,7 @@ export default function CommunicationPage() {
 
           <SectionCard
             title="Recent communications"
-            subtitle="Manual log for this practice"
+            subtitle="Manual history, including contacts linked from Reminder Queue"
             bodyClassName="p-0"
           >
             {messages.length ? (
