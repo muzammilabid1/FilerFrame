@@ -130,6 +130,32 @@ test("creates ignore client-supplied workspace ownership", async () => {
   assert.equal("demo_mode" in received.data, false);
 });
 
+test("financial records require a valid tax year and source before they can be saved", async () => {
+  await assert.rejects(
+    createRecord("financials", "workspace-a", {
+      client_id: "client-a",
+      tax_year: "20",
+      category: "Income",
+      label: "Salary",
+      amount: 250000,
+      source: "Prior-year return",
+    }),
+    (error) => error instanceof ApiError && error.status === 400,
+  );
+
+  await assert.rejects(
+    createRecord("financials", "workspace-a", {
+      client_id: "client-a",
+      tax_year: "2025",
+      category: "Income",
+      label: "Salary",
+      amount: 250000,
+      source: "   ",
+    }),
+    (error) => error instanceof ApiError && error.status === 400,
+  );
+});
+
 test("records cannot link to a record in another workspace", async () => {
   let createCalled = false;
   await withMock(

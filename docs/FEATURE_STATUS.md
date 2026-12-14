@@ -1,5 +1,9 @@
 # Feature status and remaining work
 
+## Manual Client Tax History entry - 14 December 2026
+
+Client Tax History now has an **Add value** form for the selected client. A lawyer can enter tax year, category, item, amount, a source note and optional detail using the existing workspace-scoped FinancialRecord API. Category suggestions combine common labels with categories already saved for that client, while allowing a custom category. Values save as unconfirmed by default and stay out of the comparison until reviewed; the lawyer can explicitly confirm a checked value at save time. Sources are text references, not file attachments. No schema migration was needed. Accepted AI extraction workpapers and Wealth Reconciliation remain separate; neither automatically populates FinancialRecord.
+
 ## Reminder and communication contact sync - 14 December 2026
 
 Logging contact from Reminder Queue now creates a matching Communication Centre history entry. From Communication Centre, a professional can optionally select an outstanding reminder before logging contact; that updates both histories. Leaving the reminder choice blank records general contact without changing the queue. Undo appends correction entries to both histories when the original contact was linked. Opening a WhatsApp draft still does not count as contact. Drizzle migration 0017 was applied to the Neon branch configured locally; verify Vercel uses that same branch before relying on this feature there.

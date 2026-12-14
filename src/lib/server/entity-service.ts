@@ -112,6 +112,38 @@ function sanitizeRecord(
         throw new ApiError(`Missing required field: ${name}`, 400);
     }
   }
+
+  if (resource === "financials") {
+    if (output.tax_year !== undefined) {
+      const year = String(output.tax_year).trim();
+      if (!/^\d{4}$/.test(year) || Number(year) < 1900)
+        throw new ApiError("Enter a valid four-digit tax year, for example 2025.", 400);
+      output.tax_year = year;
+    }
+
+    const textLimits: Record<string, number> = {
+      category: 80,
+      label: 120,
+      source: 240,
+      detail: 1000,
+    };
+    for (const [name, maxLength] of Object.entries(textLimits)) {
+      if (output[name] === undefined || output[name] === null) continue;
+      if (typeof output[name] !== "string") throw new ApiError(`Invalid ${name}`, 400);
+      const value = output[name].trim();
+      if (value.length > maxLength) throw new ApiError(`${name} is too long`, 400);
+      output[name] = value;
+    }
+
+    if (creating) {
+      for (const name of ["category", "label", "source"]) {
+        if (!output[name]) throw new ApiError(`Enter a ${name} for this financial record.`, 400);
+      }
+      if (output.amount === undefined || output.amount === null)
+        throw new ApiError("Enter an amount for this financial record.", 400);
+    }
+  }
+
   return output;
 }
 

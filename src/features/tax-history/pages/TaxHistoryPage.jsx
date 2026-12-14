@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 
-import { Copy, Check, HelpCircle, History, FileText, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { Copy, Check, HelpCircle, History, FileText, ArrowUpRight, ArrowDownRight, Plus } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "@/components/common/PageHeader";
 import SectionCard from "@/components/common/SectionCard";
@@ -11,10 +11,9 @@ import { inputClass } from "@/components/common/FormField";
 import { db, logActivity, useCollection, useInvalidate } from "@/lib/data";
 import { fmtDate, pkr } from "@/lib/format";
 import { financialReviewForClient } from "@/lib/financial-review";
-import { usePracticeProfile } from "@/features/workspace/lib/usePracticeProfile";
+import FinancialRecordFormDialog from "@/features/tax-history/components/FinancialRecordFormDialog";
 
 export default function TaxHistoryPage() {
-  const { lawyerName } = usePracticeProfile();
   const { data: clients = [] } = useCollection("clients", db.clients);
   const { data: financials = [] } = useCollection("financials", db.financials);
   const { data: documents = [] } = useCollection("documents", db.documents);
@@ -22,6 +21,7 @@ export default function TaxHistoryPage() {
   const [clientId, setClientId] = useState("");
   const [copied, setCopied] = useState(false);
   const [confirmingId, setConfirmingId] = useState("");
+  const [addRecordOpen, setAddRecordOpen] = useState(false);
   const invalidate = useInvalidate();
 
   const activeId = clientId || clients[0]?.id || "";
@@ -46,9 +46,11 @@ export default function TaxHistoryPage() {
           label: record.label,
           category: record.category,
           values: {},
+          sources: {},
           detail: record.detail,
         });
       map.get(key).values[record.tax_year] = record.amount;
+      map.get(key).sources[record.tax_year] = record.source;
     });
     return Array.from(map.values()).sort((a, b) => a.category.localeCompare(b.category));
   }, [records]);
@@ -61,9 +63,16 @@ export default function TaxHistoryPage() {
     items.forEach((item) => {
       const before = item.values[previous];
       const now = item.values[latest];
-      if (before && !now) {
+      const hadPreviousValue = before !== undefined && before !== null;
+      const hasLatestValue = now !== undefined && now !== null;
+      if (hadPreviousValue && !hasLatestValue) {
         list.push(`Is ${item.label.toLowerCase()} no longer applicable in tax year ${latest}?`);
-      } else if (before && now && Math.abs((now - before) / before) > 0.15) {
+      } else if (
+        hadPreviousValue &&
+        hasLatestValue &&
+        before !== 0 &&
+        Math.abs((now - before) / before) > 0.15
+      ) {
         list.push(
           `Confirm the change in ${item.label.toLowerCase()} from ${pkr(before)} (TY ${previous}) to ${pkr(now)} (TY ${latest}).`,
         );
@@ -124,18 +133,31 @@ export default function TaxHistoryPage() {
         title="Client tax history"
         description="Confirmed figures from earlier years, so the same information is never collected twice — and never assumed to still be accurate."
       >
-        <select
-          value={activeId}
-          onChange={(event) => setClientId(event.target.value)}
-          className={`${inputClass} h-10 w-full text-[12.5px] sm:w-[240px]`}
-        >
-          {clients.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <select
+            value={activeId}
+            onChange={(event) => setClientId(event.target.value)}
+            className={`${inputClass} h-10 w-full text-[12.5px] sm:w-[240px]`}
+            aria-label="Choose client for tax history"
+          >
+            {clients.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+          <Button onClick={() => setAddRecordOpen(true)} disabled={!client} className="h-10 gap-1.5">
+            <Plus className="h-4 w-4" /> Add value
+          </Button>
+        </div>
       </PageHeader>
+
+      <FinancialRecordFormDialog
+        open={addRecordOpen}
+        onOpenChange={setAddRecordOpen}
+        client={client}
+        records={financials}
+      />
 
       {unconfirmedRecords.length > 0 && (
         <SectionCard
@@ -153,6 +175,7 @@ export default function TaxHistoryPage() {
                   <p className="truncate text-[12.5px] font-semibold text-ink">{record.label}</p>
                   <p className="mt-0.5 text-[11px] text-slate-600">
                     {record.category || "Other"} · TY {record.tax_year} · {pkr(record.amount)}
+                    {record.source ? ` · Source: ${record.source}` : ""}
                     {record.detail ? ` · ${record.detail}` : ""}
                   </p>
                 </div>
@@ -183,7 +206,7 @@ export default function TaxHistoryPage() {
           description={
             unconfirmedCount
               ? `${unconfirmedCount} unconfirmed record${unconfirmedCount === 1 ? " is" : "s are"} excluded until reviewed.`
-              : "Choose another client, or add confirmed financial records as cases close."
+              : "Add a figure from a prior-year return or supporting document using Add value."
           }
         />
       ) : (
@@ -233,8 +256,18 @@ export default function TaxHistoryPage() {
                           </td>
                           {years.map((year) => (
                             <td key={year} className="num px-4 py-2.5 text-right text-[12px] text-slate-600">
-                              {item.values[year] ? (
-                                pkr(item.values[year])
+                              {item.values[year] !== undefined && item.values[year] !== null ? (
+                                <>
+                                  {pkr(item.values[year])}
+                                  {item.sources[year] && (
+                                    <span
+                                      className="mt-0.5 block max-w-[220px] truncate text-[9.5px] text-slate-400"
+                                      title={`Source: ${item.sources[year]}`}
+                                    >
+                                      Source: {item.sources[year]}
+                                    </span>
+                                  )}
+                                </>
                               ) : (
                                 <span className="text-slate-300">—</span>
                               )}
