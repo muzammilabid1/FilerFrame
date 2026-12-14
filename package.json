@@ -11,6 +11,8 @@
     "storage:minio:down": "docker compose -f compose.minio.yaml down",
     "storage:minio:logs": "docker compose -f compose.minio.yaml logs -f",
     "seed:local-qa": "node scripts/seed-local-qa-data.mjs",
+    "seed:demo-account": "node scripts/seed-demo-account.mjs",
+    "seed:demo-supplement": "node scripts/seed-demo-supplement.mjs",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
     "test": "node --test tests/*.test.js && npm run test:backend",
