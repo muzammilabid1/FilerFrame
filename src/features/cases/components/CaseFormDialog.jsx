@@ -18,7 +18,7 @@ import { capitalizeInitial } from "@/lib/format";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const suggestedCaseTitle = (serviceType, clientName) =>
-  `${serviceType}${clientName ? ` · ${capitalizeInitial(clientName)}` : ""}`.trim();
+  `${serviceType}${clientName ? ` for ${capitalizeInitial(clientName)}` : ""}`.trim();
 
 export default function CaseFormDialog({ open, onOpenChange, fixedClientId, caseRecord, onSaved }) {
   const { data: clients = [] } = useCollection("clients", db.clients);

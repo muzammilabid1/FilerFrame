@@ -82,7 +82,7 @@ export default function RequestBuilderDialog({ open, onOpenChange, clientId, cas
     let created;
     try {
       created = await db.requests.create({
-        title: `${linkedCase?.service_type || "Document request"} · ${capitalizeInitial(client?.name)}`,
+        title: `${linkedCase?.service_type || "Document request"} for ${capitalizeInitial(client?.name)}`,
         client_id: form.client_id,
         client_name: client?.name || "",
         case_id: form.case_id,
