@@ -11,9 +11,9 @@ export const pkrCompact = (value) => {
 };
 
 export const fmtDate = (value) => {
-  if (!value) return "—";
+  if (!value) return "-";
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "-";
   return d.toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -23,16 +23,16 @@ export const fmtDate = (value) => {
 };
 
 export const fmtDay = (value) => {
-  if (!value) return "—";
+  if (!value) return "-";
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "-";
   return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", timeZone: "UTC" });
 };
 
 export const fmtDateTime = (value) => {
-  if (!value) return "—";
+  if (!value) return "-";
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "-";
   return d.toLocaleString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -73,10 +73,33 @@ export const capitalizeInitial = (value = "") => {
   return trimmed ? `${trimmed[0].toLocaleUpperCase()}${trimmed.slice(1)}` : "";
 };
 
+export const capitalizeNameInText = (text, name) => {
+  if (typeof text !== "string" || typeof name !== "string" || !name.trim()) return text;
+  const escapedName = name.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const namePattern = new RegExp(`(^|[^\\p{L}\\p{N}])${escapedName}(?=$|[^\\p{L}\\p{N}])`, "giu");
+  return text.replace(namePattern, (_, prefix) => `${prefix}${capitalizeInitial(name)}`);
+};
+
+export const formatLinkedTitle = (title, linkedName) => {
+  if (typeof title !== "string") return "";
+
+  const value = title.trim();
+  const name = typeof linkedName === "string" ? linkedName.trim() : "";
+  if (name) {
+    const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const suffix = new RegExp(`\\s+[\u2014\u2013·]\\s*${escapedName}$`, "i");
+    if (suffix.test(value)) {
+      return `${value.replace(suffix, "").trim()} for ${capitalizeInitial(name)}`;
+    }
+  }
+
+  return value.replace(/\s+[\u2014\u2013]\s+/g, ", ").replace(/\s+·\s+/g, " ");
+};
+
 export const relative = (iso) => {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return "—";
+  if (Number.isNaN(then)) return "-";
   const mins = Math.round((Date.now() - then) / 60000);
   if (mins < 1) return "just now";
   if (mins < 60) return `${mins} min ago`;

@@ -30,7 +30,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { inputClass, textareaClass } from "@/components/common/FormField";
 import { db, logActivity, useCollection, useInvalidate, useRecord } from "@/lib/data";
 import { CASE_STATUSES } from "@/features/cases/config/statuses";
-import { daysUntil, estimateProgress, fmtDate, isOverdue } from "@/lib/format";
+import { capitalizeInitial, daysUntil, estimateProgress, fmtDate, formatLinkedTitle, isOverdue } from "@/lib/format";
 
 export default function CaseDetailPage() {
   const { caseId } = useParams();
@@ -143,7 +143,7 @@ export default function CaseDetailPage() {
 
       <PageHeader
         meta={<>Case {caseRecord.case_id}</>}
-        title={caseRecord.title}
+        title={formatLinkedTitle(caseRecord.title, caseRecord.client_name)}
         description={
           <>
             <Link
@@ -152,7 +152,7 @@ export default function CaseDetailPage() {
               })}
               className="font-medium text-brand-strong hover:underline"
             >
-              {caseRecord.client_name}
+                {capitalizeInitial(caseRecord.client_name)}
             </Link>
             {" · "}
             {caseRecord.service_type} · Tax year {caseRecord.tax_year}
@@ -281,7 +281,7 @@ export default function CaseDetailPage() {
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
                 className={`${textareaClass} min-h-[120px]`}
-                placeholder="Notes for the team — questions asked, documents chased, review comments…"
+                placeholder="Notes for the team, such as questions asked, documents chased, and review comments"
               />
             </SectionCard>
           </div>
@@ -341,7 +341,7 @@ export default function CaseDetailPage() {
               </Button>
             </SectionCard>
 
-            <SectionCard title="Client" subtitle={client?.city || "—"}>
+            <SectionCard title="Client" subtitle={client?.city || "-"}>
               <Link
                 href={buildHref("/clients/$clientId", {
                   clientId: caseRecord.client_id,
@@ -349,10 +349,10 @@ export default function CaseDetailPage() {
                 className="group block"
               >
                 <p className="text-[13px] font-medium text-ink group-hover:text-brand-strong">
-                  {caseRecord.client_name}
+                  {capitalizeInitial(caseRecord.client_name)}
                 </p>
                 <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-                  NTN {client?.ntn || "—"} · {client?.client_type || "—"}
+                  NTN {client?.ntn || "-"} · {client?.client_type || "-"}
                 </p>
               </Link>
             </SectionCard>
@@ -379,7 +379,7 @@ export default function CaseDetailPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[12.5px] font-medium text-ink">{doc.name}</p>
                       <p className="text-[11px] text-muted-foreground">
-                        {doc.doc_type} · {doc.uploaded_by || "Client"} · {fmtDate(doc.created_date)}
+                        {doc.doc_type} · {capitalizeInitial(doc.uploaded_by || "Client")} · {fmtDate(doc.created_date)}
                       </p>
                     </div>
                     <StatusBadge status={doc.status} />
@@ -426,7 +426,7 @@ export default function CaseDetailPage() {
                           })}
                           className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-ink hover:text-brand-strong"
                         >
-                          {request.title}
+                          {formatLinkedTitle(request.title, request.client_name)}
                         </Link>
                         <StatusBadge status={request.status} />
                       </div>

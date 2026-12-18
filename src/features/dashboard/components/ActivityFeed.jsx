@@ -9,7 +9,7 @@ import {
   ChartColumn,
   Activity,
 } from "lucide-react";
-import { relative } from "@/lib/format";
+import { capitalizeInitial, capitalizeNameInText, relative } from "@/lib/format";
 
 const ICONS = {
   client: Users,
@@ -43,9 +43,11 @@ export default function ActivityFeed({ items = [], limit = 8 }) {
             </span>
             <div className="min-w-0 flex-1 pt-0.5">
               <p className="text-[12.5px] font-medium text-ink">{item.action}</p>
-              <p className="truncate text-[11.5px] text-muted-foreground">{item.detail}</p>
+              <p className="truncate text-[11.5px] text-muted-foreground">
+                {capitalizeNameInText(item.detail, item.client_name)}
+              </p>
               <p className="mt-0.5 text-[10.5px] text-slate-400">
-                {item.actor} · {relative(item.occurred_at || item.created_date)}
+                {capitalizeInitial(item.actor)} · {relative(item.occurred_at || item.created_date)}
               </p>
             </div>
           </li>

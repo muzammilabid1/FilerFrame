@@ -12,7 +12,7 @@ import EmptyState from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
 import { db, logActivity, useCollection, useInvalidate } from "@/lib/data";
 import { usePracticeProfile } from "@/features/workspace/lib/usePracticeProfile";
-import { fmtDate, relative } from "@/lib/format";
+import { capitalizeInitial, fmtDate, relative } from "@/lib/format";
 import { buildReminderMessage, logCommunication, openWhatsApp } from "@/features/communication/lib/messages";
 import { WHATSAPP_NUMBER_HELP } from "@/features/communication/lib/whatsapp";
 import { QUEUE_FILTERS, buildReminderQueue, matchesQueueFilter } from "@/features/reminders/lib/reminders";
@@ -111,7 +111,7 @@ export default function RemindersPage() {
       status: "WhatsApp opened",
     });
     await record(item, "WhatsApp opened", `Milestone: ${item.milestone}`);
-    toast.success("WhatsApp opened with a prepared reminder — nothing is sent automatically");
+    toast.success("WhatsApp opened with a prepared reminder. Nothing is sent automatically.");
   };
 
   const snooze = async (item) => {
@@ -244,7 +244,7 @@ export default function RemindersPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-[13px] font-semibold text-ink">{item.clientName}</p>
+                      <p className="text-[13px] font-semibold text-ink">{capitalizeInitial(item.clientName)}</p>
                       <StatusBadge status={item.status} />
                       <span className="text-[10.5px] uppercase tracking-[0.08em] text-muted-foreground">
                         {item.kind}

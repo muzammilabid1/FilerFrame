@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { fmtDate } from "@/lib/format";
+import { capitalizeInitial, fmtDate, formatLinkedTitle } from "@/lib/format";
 import { usePracticeProfile } from "@/features/workspace/lib/usePracticeProfile";
 
 export default function CaseSummaryDialog({
@@ -31,8 +31,8 @@ export default function CaseSummaryDialog({
       "CASE SUMMARY",
       practiceName,
       "",
-      `Case: ${caseRecord.case_id} — ${caseRecord.title}`,
-      `Client: ${caseRecord.client_name}${client?.ntn ? ` (NTN ${client.ntn})` : ""}`,
+      `Case: ${caseRecord.case_id}: ${formatLinkedTitle(caseRecord.title, caseRecord.client_name)}`,
+      `Client: ${capitalizeInitial(caseRecord.client_name)}${client?.ntn ? ` (NTN ${client.ntn})` : ""}`,
       `Service: ${caseRecord.service_type} · Tax year ${caseRecord.tax_year}`,
       `Priority: ${caseRecord.priority}`,
       `Status: ${caseRecord.status} · Progress: ${caseRecord.progress || 0}%`,
@@ -53,7 +53,7 @@ export default function CaseSummaryDialog({
       "",
       "DOCUMENTS ON FILE",
       documents.length
-        ? documents.map((doc) => `- ${doc.name} (${doc.doc_type}) — ${doc.status}`).join("\n")
+        ? documents.map((doc) => `- ${doc.name} (${doc.doc_type}), ${doc.status}`).join("\n")
         : "- No documents attached.",
       "",
       "CLIENT REQUESTS",
@@ -61,7 +61,7 @@ export default function CaseSummaryDialog({
         ? requests
             .map(
               (request) =>
-                `- ${request.title} — ${request.status} (${
+                `- ${request.title}, ${request.status} (${
                   (request.items || []).filter((item) => item.status === "Received").length
                 }/${(request.items || []).length} received)`,
             )
@@ -70,7 +70,7 @@ export default function CaseSummaryDialog({
       "",
       "TASKS",
       tasks.length
-        ? tasks.map((task) => `- ${task.title} — (${task.status}, due ${fmtDate(task.due_date)})`).join("\n")
+        ? tasks.map((task) => `- ${task.title}, ${task.status}, due ${fmtDate(task.due_date)}`).join("\n")
         : "- No tasks recorded.",
       "",
       "INTERNAL NOTES",

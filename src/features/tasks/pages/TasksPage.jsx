@@ -13,7 +13,7 @@ import { inputClass } from "@/components/common/FormField";
 import { db, useCollection } from "@/lib/data";
 import { PRIORITIES } from "@/lib/constants/priorities";
 import { TASK_STATUSES } from "@/features/tasks/config/statuses";
-import { fmtDate, isOverdue } from "@/lib/format";
+import { capitalizeInitial, fmtDate, formatLinkedTitle, isOverdue } from "@/lib/format";
 
 const STATUS_DOT = {
   "To Do": "bg-slate-400",
@@ -218,10 +218,10 @@ export default function TasksPage() {
                           )}
                         </td>
                         <td className="px-4 py-3 text-[11.5px] text-slate-600">
-                          {task.client_name || "—"}
+                          {task.client_name ? capitalizeInitial(task.client_name) : "-"}
                           {task.case_title ? (
                             <span className="block text-[10.5px] text-muted-foreground">
-                              {task.case_title}
+                              {formatLinkedTitle(task.case_title, task.client_name)}
                             </span>
                           ) : null}
                         </td>
@@ -290,7 +290,7 @@ export default function TasksPage() {
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-2 text-[10.5px] text-muted-foreground">
                       <span className="max-w-full truncate rounded-full bg-slate-50 px-2.5 py-1">
-                        {task.client_name || task.case_title || "No client linked"}
+                        {task.client_name ? capitalizeInitial(task.client_name) : formatLinkedTitle(task.case_title) || "No client linked"}
                       </span>
                       <span className={overdue ? "font-semibold text-rose-600" : ""}>
                         Due {fmtDate(task.due_date)}

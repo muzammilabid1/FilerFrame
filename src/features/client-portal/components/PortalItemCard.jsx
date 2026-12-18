@@ -122,7 +122,7 @@ export default function PortalItemCard({ item, token, onUpdated }) {
       )}
       {done && (
         <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[11.5px] text-emerald-700">
-          <CheckCircle2 className="h-3.5 w-3.5" /> Received — {done}
+          <CheckCircle2 className="h-3.5 w-3.5" /> Received: {done}
         </p>
       )}
     </li>

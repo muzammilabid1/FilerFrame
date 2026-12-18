@@ -9,7 +9,7 @@ import StatusBadge from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { inputClass, textareaClass } from "@/components/common/FormField";
 import { db, logActivity, useCollection, useInvalidate } from "@/lib/data";
-import { fmtDate, pkr } from "@/lib/format";
+import { capitalizeInitial, fmtDate, pkr } from "@/lib/format";
 
 const blank = {
   client_id: "",
@@ -173,7 +173,7 @@ export default function WealthPage() {
                   <option value="">Select client</option>
                   {clients.map((client) => (
                     <option key={client.id} value={client.id}>
-                      {client.name}
+                      {capitalizeInitial(client.name)}
                     </option>
                   ))}
                 </select>
@@ -350,7 +350,7 @@ export default function WealthPage() {
                       className="flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-slate-50"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[12.5px] font-medium text-ink">{record.client_name}</p>
+                        <p className="truncate text-[12.5px] font-medium text-ink">{capitalizeInitial(record.client_name)}</p>
                         <p className="text-[10.5px] text-muted-foreground">
                           TY {record.tax_year} · saved {fmtDate(record.created_date)}
                         </p>

@@ -13,7 +13,7 @@ import { inputClass } from "@/components/common/FormField";
 import { db, useCollection } from "@/lib/data";
 import { CASE_STATUSES } from "@/features/cases/config/statuses";
 import { SERVICE_TYPES } from "@/features/cases/config/services";
-import { estimateProgress, fmtDate, isOverdue } from "@/lib/format";
+import { capitalizeInitial, estimateProgress, fmtDate, formatLinkedTitle, isOverdue } from "@/lib/format";
 
 export default function CasesPage() {
   const { data: cases = [], isLoading } = useCollection("cases", db.cases);
@@ -131,10 +131,10 @@ export default function CasesPage() {
                     <td className="px-4 py-3">
                       <Link href={buildHref("/cases/$caseId", { caseId: item.id })} className="block min-w-0">
                         <span className="block truncate text-[13px] font-medium text-ink group-hover:text-brand-strong">
-                          {item.title}
+                          {formatLinkedTitle(item.title, item.client_name)}
                         </span>
                         <span className="block truncate text-[11px] text-muted-foreground">
-                          {item.case_id} · {item.client_name} · TY {item.tax_year}
+                          {item.case_id} · {capitalizeInitial(item.client_name)} · TY {item.tax_year}
                         </span>
                       </Link>
                     </td>
@@ -181,11 +181,11 @@ export default function CasesPage() {
                 <li key={item.id}>
                   <Link href={buildHref("/cases/$caseId", { caseId: item.id })} className="block px-4 py-3">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">{item.title}</p>
+                      <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">{formatLinkedTitle(item.title, item.client_name)}</p>
                       <StatusBadge status={isOverdue(item.due_date, item.status) ? "Overdue" : item.status} />
                     </div>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
-                      {item.case_id} · {item.client_name} · due {fmtDate(item.due_date)}
+                      {item.case_id} · {capitalizeInitial(item.client_name)} · due {fmtDate(item.due_date)}
                     </p>
                     <div className="mt-2 flex items-center gap-2">
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">

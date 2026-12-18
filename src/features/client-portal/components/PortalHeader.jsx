@@ -1,5 +1,5 @@
 import { CalendarClock, ShieldCheck } from "lucide-react";
-import { fmtDate } from "@/lib/format";
+import { capitalizeInitial, fmtDate } from "@/lib/format";
 
 export default function PortalHeader({ portal }) {
   const { practice, counts } = portal;
@@ -19,14 +19,14 @@ export default function PortalHeader({ portal }) {
           {portal.taxYear ? ` · Tax year ${portal.taxYear}` : ""}
         </p>
         <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-white/80">
-          <ShieldCheck className="h-3.5 w-3.5" /> Personal link — please do not forward it
+          <ShieldCheck className="h-3.5 w-3.5" /> Personal link. Please do not forward it.
         </span>
       </div>
 
       <div className="grid gap-4 px-5 py-5 sm:grid-cols-3 sm:px-7">
         <div>
           <p className="label-xs">Prepared for</p>
-          <p className="mt-1 font-heading text-[14px] font-semibold text-ink">{portal.clientName}</p>
+          <p className="mt-1 font-heading text-[14px] font-semibold text-ink">{capitalizeInitial(portal.clientName)}</p>
         </div>
         <div>
           <p className="label-xs">Please submit by</p>
@@ -53,7 +53,7 @@ export default function PortalHeader({ portal }) {
         <p className="mt-2 text-[11px] text-muted-foreground">
           {counts.remaining
             ? `${counts.remaining} required item${counts.remaining === 1 ? "" : "s"} still outstanding.`
-            : "Everything requested has been received — thank you."}
+            : "Everything requested has been received. Thank you."}
         </p>
       </div>
     </header>

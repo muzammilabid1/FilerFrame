@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import FormField, { inputClass, textareaClass } from "@/components/common/FormField";
 import { db, logActivity, useCollection, useInvalidate } from "@/lib/data";
 import { NOTICE_STATUSES, NOTICE_TYPES } from "@/features/notices/config/notices";
+import { capitalizeInitial } from "@/lib/format";
 
 export default function NoticeFormDialog({ open, onOpenChange, notice, fixedClientId, onSaved }) {
   const { data: clients = [] } = useCollection("clients", db.clients);
@@ -26,7 +27,7 @@ export default function NoticeFormDialog({ open, onOpenChange, notice, fixedClie
       case_id: "",
       notice_type: NOTICE_TYPES[0],
       reference: "",
-      authority: "Federal Board of Revenue — Regional Tax Office",
+      authority: "Federal Board of Revenue, Regional Tax Office",
       tax_year: "2025",
       client_received_date: "",
       issue_date: "",
@@ -122,7 +123,7 @@ export default function NoticeFormDialog({ open, onOpenChange, notice, fixedClie
                 <option value="">Select client</option>
                 {clients.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.name}
+                    {capitalizeInitial(item.name)}
                   </option>
                 ))}
               </select>

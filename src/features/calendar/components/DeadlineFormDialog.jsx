@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import FormField, { inputClass, textareaClass } from "@/components/common/FormField";
 import { db, logActivity, useCollection, useInvalidate } from "@/lib/data";
 import { DEADLINE_CATEGORIES } from "@/features/calendar/config/categories";
+import { capitalizeInitial } from "@/lib/format";
 
 export default function DeadlineFormDialog({ open, onOpenChange, deadline, defaultDate, onSaved }) {
   const { data: clients = [] } = useCollection("clients", db.clients);
@@ -102,7 +103,7 @@ export default function DeadlineFormDialog({ open, onOpenChange, deadline, defau
               className={inputClass}
               value={form.title}
               onChange={set("title")}
-              placeholder="e.g. Sales tax return — September"
+              placeholder="e.g. Sales tax return for September"
             />
           </FormField>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -121,7 +122,7 @@ export default function DeadlineFormDialog({ open, onOpenChange, deadline, defau
                 <option value="">Firm-wide</option>
                 {clients.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.name}
+                    {capitalizeInitial(item.name)}
                   </option>
                 ))}
               </select>

@@ -1,5 +1,5 @@
 import { CalendarClock } from "lucide-react";
-import { isOverdue, fmtDay } from "@/lib/format";
+import { capitalizeInitial, formatLinkedTitle, isOverdue, fmtDay } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const PRIORITY_DOT = {
@@ -26,7 +26,7 @@ export default function TaskCard({ task, onClick }) {
       </div>
       {(task.client_name || task.case_title) && (
         <p className="mt-1 truncate text-[11px] text-muted-foreground">
-          {task.client_name || task.case_title}
+          {task.client_name ? capitalizeInitial(task.client_name) : formatLinkedTitle(task.case_title)}
         </p>
       )}
       <div className="mt-2.5 flex items-center justify-between gap-2">

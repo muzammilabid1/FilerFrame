@@ -51,7 +51,7 @@ export default function RequestEditDialog({ open, onOpenChange, request }) {
     invalidate(["requests", "activity"]);
     setSaving(false);
     onOpenChange(false);
-    toast.success("Request updated — received files were preserved");
+    toast.success("Request updated. Received files were preserved.");
   };
 
   return (

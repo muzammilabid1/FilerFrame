@@ -11,7 +11,7 @@ import { db, useInvalidate } from "@/lib/data";
 import { uploadPrivateFile } from "@/lib/data/files";
 import { usePreviewData } from "@/features/client-portal/lib/preview";
 import { requestStatusFromItems, syncCaseChecklist } from "@/features/cases/lib/checklist";
-import { fmtDate, initials } from "@/lib/format";
+import { capitalizeInitial, fmtDate, formatLinkedTitle, initials } from "@/lib/format";
 import { usePracticeProfile } from "@/features/workspace/lib/usePracticeProfile";
 
 export default function ClientPreviewPage() {
@@ -195,7 +195,7 @@ export default function ClientPreviewPage() {
               <CircleCheck className="h-7 w-7" />
             </span>
             <h2 className="mt-4 font-heading text-[19px] font-semibold text-ink">
-              Thank you — your information was submitted
+              Thank you. Your information was submitted.
             </h2>
             <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted-foreground">
               {received} of {items.length} documents reached the practice. The practice can now review your
@@ -222,10 +222,10 @@ export default function ClientPreviewPage() {
           <>
             <div className="surface mb-4 p-5">
               <h1 className="font-heading text-[20px] font-semibold text-ink">
-                Assalam-o-Alaikum, {request.client_name}
+                Assalam-o-Alaikum, {capitalizeInitial(request.client_name)}
               </h1>
               <p className="mt-1 text-[12.5px] text-muted-foreground">
-                {request.title}
+                {formatLinkedTitle(request.title, request.client_name)}
                 {linkedCase ? ` · ${linkedCase.service_type}` : ""} · reply by {fmtDate(request.due_date)}
               </p>
               <pre className="mt-4 whitespace-pre-wrap rounded-xl bg-slate-50 p-4 text-[12.5px] leading-relaxed text-slate-700">
@@ -276,7 +276,7 @@ export default function ClientPreviewPage() {
             <div className="surface p-5">
               <h2 className="font-heading text-[14.5px] font-semibold text-ink">Documents requested</h2>
               <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
-                <Lock className="h-3 w-3" /> Upload clear copies — images or PDFs. Files are stored privately
+                <Lock className="h-3 w-3" /> Upload clear copies, such as images or PDFs. Files are stored privately
                 for the practice.
               </p>
               <ul className="mt-3 space-y-2">

@@ -36,7 +36,7 @@ import NoticeFormDialog from "@/features/notices/components/NoticeFormDialog";
 import { Button } from "@/components/ui/button";
 import { db, useCollection } from "@/lib/data";
 import { buildCalendarEntries } from "@/features/calendar/lib/calendar-events";
-import { daysUntil, fmtDay, isOverdue } from "@/lib/format";
+import { capitalizeInitial, daysUntil, fmtDay, formatLinkedTitle, isOverdue } from "@/lib/format";
 import { usePracticeProfile } from "@/features/workspace/lib/usePracticeProfile";
 
 const STATUS_COLOR = {
@@ -261,10 +261,10 @@ export default function DashboardPage() {
                     </span>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[12.5px] font-medium text-ink">{deadline.title}</p>
+                    <p className="truncate text-[12.5px] font-medium text-ink">{formatLinkedTitle(deadline.title, deadline.client_name)}</p>
                     <p className="truncate text-[11px] text-muted-foreground">
                       {deadline.source === "case" ? "Tax case due: " : ""}
-                      {deadline.client_name || "Practice-wide"} ·{" "}
+                      {deadline.client_name ? capitalizeInitial(deadline.client_name) : "Practice-wide"} ·{" "}
                       {deadline.source === "case" ? "Case due date" : deadline.category}
                     </p>
                   </div>
@@ -308,14 +308,14 @@ export default function DashboardPage() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <p className="truncate text-[12.5px] font-medium text-ink group-hover:text-brand-strong">
-                      {request.client_name}
+                      {capitalizeInitial(request.client_name)}
                     </p>
                     <span className="num shrink-0 text-[11px] text-muted-foreground">
                       {request.received}/{request.total}
                     </span>
                   </div>
                   <p className="truncate text-[11px] text-muted-foreground">
-                    {request.case_title || request.title}
+                    {formatLinkedTitle(request.case_title || request.title, request.client_name)}
                   </p>
                   <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
                     <div

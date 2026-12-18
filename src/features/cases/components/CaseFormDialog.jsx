@@ -181,7 +181,7 @@ export default function CaseFormDialog({ open, onOpenChange, fixedClientId, case
                 <option value="">Select a client</option>
                 {clients.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.name}
+                    {capitalizeInitial(item.name)}
                   </option>
                 ))}
               </select>
@@ -202,7 +202,7 @@ export default function CaseFormDialog({ open, onOpenChange, fixedClientId, case
                   setCustomTitle(!!title.trim());
                   setForm((current) => ({ ...current, title }));
                 }}
-                placeholder="e.g. Income Tax Return Preparation — Tax Year 2026"
+                placeholder="e.g. Income Tax Return Preparation for Tax Year 2026"
               />
             </FormField>
             <FormField label="Tax year">

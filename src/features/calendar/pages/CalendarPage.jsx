@@ -26,7 +26,7 @@ import { useRouter } from "next/navigation";
 import { db, useCollection } from "@/lib/data";
 import { DEADLINE_CATEGORIES } from "@/features/calendar/config/categories";
 import { buildCalendarEntries } from "@/features/calendar/lib/calendar-events";
-import { daysUntil, fmtDate } from "@/lib/format";
+import { capitalizeInitial, daysUntil, fmtDate, formatLinkedTitle } from "@/lib/format";
 import { buildHref } from "@/lib/navigation";
 
 const CATEGORY_DOT = {
@@ -259,7 +259,7 @@ export default function CalendarPage() {
                             <span
                               className={`h-1 w-1 shrink-0 rounded-full ${CATEGORY_DOT[event.category]}`}
                             />
-                            <span className="truncate">{event.title}</span>
+                            <span className="truncate">{formatLinkedTitle(event.title, event.client_name)}</span>
                           </span>
                         ))}
                         {events.length > 2 && (
@@ -294,10 +294,10 @@ export default function CalendarPage() {
                         onClick={() => openEvent(event)}
                         className="w-full rounded-md bg-slate-50 px-1.5 py-1 text-left hover:bg-brand-soft"
                       >
-                        <p className="truncate text-[10.5px] font-medium text-ink">{event.title}</p>
+                        <p className="truncate text-[10.5px] font-medium text-ink">{formatLinkedTitle(event.title, event.client_name)}</p>
                         <p className="truncate text-[9px] text-slate-500">
                           {event.source === "case" ? "Tax case · " : ""}
-                          {event.client_name || "Practice-wide"}
+                          {event.client_name ? capitalizeInitial(event.client_name) : "Practice-wide"}
                         </p>
                       </button>
                     ))}
@@ -330,11 +330,11 @@ export default function CalendarPage() {
                       />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[12px] font-medium text-ink">
-                          {deadline.title}
+                          {formatLinkedTitle(deadline.title, deadline.client_name)}
                         </span>
                         <span className="block truncate text-[10.5px] text-muted-foreground">
                           {deadline.source === "case" ? "Tax case · " : ""}
-                          {deadline.client_name || "Practice-wide"} · {fmtDate(deadline.date)}
+                          {deadline.client_name ? capitalizeInitial(deadline.client_name) : "Practice-wide"} · {fmtDate(deadline.date)}
                         </span>
                       </span>
                       <span
@@ -375,7 +375,7 @@ export default function CalendarPage() {
                       <Clock className="h-3.5 w-3.5 shrink-0 text-rose-400" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[12px] font-medium text-ink">
-                          {deadline.title}
+                          {formatLinkedTitle(deadline.title, deadline.client_name)}
                         </span>
                         <span className="block text-[10.5px] text-muted-foreground">
                           {fmtDate(deadline.date)}

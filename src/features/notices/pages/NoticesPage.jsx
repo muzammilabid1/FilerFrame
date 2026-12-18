@@ -18,17 +18,17 @@ import { inputClass, textareaClass } from "@/components/common/FormField";
 import { db, logActivity, useCollection, useInvalidate } from "@/lib/data";
 import { usePracticeProfile } from "@/features/workspace/lib/usePracticeProfile";
 import { NOTICE_STATUSES } from "@/features/notices/config/notices";
-import { daysUntil, fmtDate, isOverdue } from "@/lib/format";
+import { capitalizeInitial, daysUntil, fmtDate, isOverdue } from "@/lib/format";
 
 const draftOutline = (notice, practiceName) =>
   [
-    "DRAFT RESPONSE OUTLINE — FOR PROFESSIONAL REVIEW",
+    "DRAFT RESPONSE OUTLINE. FOR PROFESSIONAL REVIEW",
     "Template generated from the notice record. Not AI-generated, no citations verified, and not to be submitted without review.",
     "",
     "1. Notice particulars",
     `   Notice type: ${notice.notice_type}`,
-    `   Reference: ${notice.reference || "—"}`,
-    `   Issuing authority: ${notice.authority || "—"}`,
+    `   Reference: ${notice.reference || "-"}`,
+    `   Issuing authority: ${notice.authority || "-"}`,
     `   Tax year: ${notice.tax_year}`,
     `   Client received: ${fmtDate(notice.client_received_date)} · Issued: ${fmtDate(notice.issue_date)} · Response due: ${fmtDate(notice.response_deadline)}`,
     "",
@@ -52,7 +52,7 @@ const draftOutline = (notice, practiceName) =>
     "   Request that the proposed adjustment be reviewed in light of the evidence attached.",
     "",
     "6. Signature block",
-    `   For and on behalf of the taxpayer — ${practiceName}.`,
+    `   For and on behalf of the taxpayer: ${practiceName}.`,
   ].join("\n");
 
 export default function NoticesPage() {
@@ -135,7 +135,7 @@ export default function NoticesPage() {
       <PageHeader
         meta="Department correspondence"
         title="FBR notices"
-        description="Track every notice, its deadline and its response file in one place — with a record of what was submitted externally."
+        description="Track each notice, its deadline, and its response file in one place. Keep a record of what was submitted externally."
       >
         <Button
           onClick={() => {
@@ -235,14 +235,14 @@ export default function NoticesPage() {
                   <td className="px-4 py-3">
                     <button onClick={() => setActiveId(notice.id)} className="block min-w-0 text-left">
                       <span className="block truncate text-[12.5px] font-medium text-ink">
-                        {notice.client_name}
+                        {capitalizeInitial(notice.client_name)}
                       </span>
                       <span className="block truncate text-[11px] text-muted-foreground">
                         {notice.notice_type}
                       </span>
                     </button>
                   </td>
-                  <td className="px-4 py-3 text-[11.5px] text-slate-600">{notice.reference || "—"}</td>
+                  <td className="px-4 py-3 text-[11.5px] text-slate-600">{notice.reference || "-"}</td>
                   <td className="px-4 py-3 text-[11.5px] text-slate-600">{notice.tax_year}</td>
                   <td className="px-4 py-3 text-[11.5px] text-muted-foreground">
                     {fmtDate(notice.client_received_date)}
@@ -283,7 +283,7 @@ export default function NoticesPage() {
                 <button onClick={() => setActiveId(notice.id)} className="w-full px-4 py-3 text-left">
                   <div className="flex items-start justify-between gap-2">
                     <p className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-ink">
-                      {notice.client_name}
+                      {capitalizeInitial(notice.client_name)}
                     </p>
                     <StatusBadge status={notice.status} />
                   </div>
@@ -316,7 +316,7 @@ export default function NoticesPage() {
                     })}
                     className="font-medium text-brand-strong hover:underline"
                   >
-                    {active.client_name}
+                    {capitalizeInitial(active.client_name)}
                   </Link>
                   {" · "}
                   {active.reference || "No reference"} · TY {active.tax_year}
@@ -330,12 +330,12 @@ export default function NoticesPage() {
                     ["Client received", fmtDate(active.client_received_date)],
                     ["Issue date", fmtDate(active.issue_date)],
                     ["Response deadline", fmtDate(active.response_deadline)],
-                    ["Related case", cases.find((item) => item.id === active.case_id)?.case_id || "—"],
+                    ["Related case", cases.find((item) => item.id === active.case_id)?.case_id || "-"],
                     ["Supporting documents", `${active.supporting_docs?.length || 0} attached`],
                   ].map(([label, value]) => (
                     <div key={label}>
                       <p className="text-[10px] uppercase tracking-[0.1em] text-slate-400">{label}</p>
-                      <p className="mt-0.5 text-[12px] text-ink">{value || "—"}</p>
+                      <p className="mt-0.5 text-[12px] text-ink">{value || "-"}</p>
                     </div>
                   ))}
                 </div>
@@ -417,7 +417,7 @@ export default function NoticesPage() {
                     <input
                       value={docInput}
                       onChange={(event) => setDocInput(event.target.value)}
-                      placeholder="e.g. Bank statement — Jul 2025 to Jun 2026"
+                      placeholder="e.g. Bank statement for Jul 2025 to Jun 2026"
                       className={`${inputClass} text-[12px]`}
                     />
 
@@ -443,7 +443,7 @@ export default function NoticesPage() {
 
                 <SectionCard
                   title="Draft response"
-                  subtitle="Template outline only — every sentence needs professional review"
+                  subtitle="Template outline only. A professional must review every sentence."
                   action={
                     <Button
                       size="sm"

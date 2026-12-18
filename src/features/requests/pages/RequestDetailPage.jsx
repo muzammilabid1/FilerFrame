@@ -85,7 +85,7 @@ export default function RequestDetailPage() {
 
   const copyLink = async () => {
     if (!activeLink) {
-      toast.error("Generate a client portal link first — the card is in the right column");
+      toast.error("Generate a client portal link first. The card is in the right column.");
       return;
     }
     const link = clientLinkUrl(activeLink.token);
@@ -103,12 +103,12 @@ export default function RequestDetailPage() {
       status: "Copied",
     });
     invalidate(["messages", "activity"]);
-    toast.success("Client portal link copied — it opens this request only");
+    toast.success("Client portal link copied. It opens this request only.");
   };
 
   const startWhatsApp = async () => {
     if (!activeLink) {
-      toast.error("Generate a client portal link first — the card is in the right column");
+      toast.error("Generate a client portal link first. The card is in the right column.");
       return;
     }
     const message = buildRequestMessage({
@@ -131,7 +131,7 @@ export default function RequestDetailPage() {
       status: "WhatsApp opened",
     });
     invalidate(["messages", "activity"]);
-    toast.success("WhatsApp opened with a prepared draft — nothing was sent automatically");
+    toast.success("WhatsApp opened with a prepared draft. Nothing was sent automatically.");
   };
 
   if (isLoading) return <div className="surface h-64 animate-pulse" />;

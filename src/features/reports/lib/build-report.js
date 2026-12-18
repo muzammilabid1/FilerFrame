@@ -1,4 +1,4 @@
-import { fmtDate, isOverdue, pkr } from "@/lib/format";
+import { capitalizeInitial, fmtDate, formatLinkedTitle, isOverdue, pkr } from "@/lib/format";
 import { financialReviewForClient } from "@/lib/financial-review";
 export function buildReport({
   type,
@@ -14,7 +14,7 @@ export function buildReport({
   activeDocument,
 }) {
   const subtitle = [
-    activeClient?.name || "All clients",
+    activeClient ? capitalizeInitial(activeClient.name) : "All clients",
     activeCase ? `${activeCase.case_id} · ${activeCase.service_type}` : null,
     `prepared ${fmtDate(new Date().toISOString())}`,
   ]
@@ -41,8 +41,8 @@ export function buildReport({
       field.label,
       finalValue(field),
       field.status,
-      field.source_page || "—",
-      field.source_label || (field.origin === "manual" ? "Manually added" : "—"),
+      field.source_page || "-",
+      field.source_label || (field.origin === "manual" ? "Manually added" : "-"),
     ]);
     const auditRows = fields.map((field) => [
       field.label,
@@ -51,18 +51,18 @@ export function buildReport({
       field.status || "Pending",
       field.required ? "Yes" : "No",
       field.origin === "manual" ? "Reviewer-added" : "AI-extracted",
-      field.source_page || "—",
-      field.confidence || "—",
-      field.reviewed_by || "—",
-      field.reviewed_at ? fmtDate(field.reviewed_at) : "—",
+      field.source_page || "-",
+      field.confidence || "-",
+      capitalizeInitial(field.reviewed_by) || "-",
+      field.reviewed_at ? fmtDate(field.reviewed_at) : "-",
     ]);
     const linkedCase = cases.find((item) => item.id === activeDocument.case_id);
     const metadata = [
-      ["Client", activeDocument.client_name || activeClient?.name || "—"],
+      ["Client", capitalizeInitial(activeDocument.client_name || activeClient?.name) || "-"],
       ["Case", linkedCase ? `${linkedCase.case_id} · ${linkedCase.service_type}` : "No linked case"],
       ["Document", activeDocument.name],
-      ["Accepted by", activeDocument.accepted_by || "—"],
-      ["Accepted on", activeDocument.accepted_at ? fmtDate(activeDocument.accepted_at) : "—"],
+      ["Accepted by", capitalizeInitial(activeDocument.accepted_by) || "-"],
+      ["Accepted on", activeDocument.accepted_at ? fmtDate(activeDocument.accepted_at) : "-"],
     ];
     const safeName = String(activeDocument.name || "document")
       .replace(/\.[^.]+$/, "")
@@ -83,7 +83,7 @@ export function buildReport({
 
     return {
       title: "Accepted document extraction workpaper",
-      subtitle: `${activeDocument.client_name || activeClient?.name || "Client"} · ${activeDocument.name} · accepted ${activeDocument.accepted_at ? fmtDate(activeDocument.accepted_at) : "date unavailable"}`,
+      subtitle: `${capitalizeInitial(activeDocument.client_name || activeClient?.name) || "Client"} · ${activeDocument.name} · accepted ${activeDocument.accepted_at ? fmtDate(activeDocument.accepted_at) : "date unavailable"}`,
       fileName: `${safeName || "document"}-extraction-workpaper`,
       sections: [
         { heading: "Source and acceptance", lines: metadata },
@@ -122,10 +122,10 @@ export function buildReport({
         {
           heading: "Client particulars",
           lines: [
-            ["Name", activeClient.name],
+            ["Name", capitalizeInitial(activeClient.name)],
             ["Type", activeClient.client_type],
-            ["NTN", activeClient.ntn || "—"],
-            ["City", activeClient.city || "—"],
+            ["NTN", activeClient.ntn || "-"],
+            ["City", activeClient.city || "-"],
             ["Client since", fmtDate(activeClient.date_added)],
             ["Total cases", String(clientCases.length)],
             ["Open cases", String(clientCases.filter((item) => item.status !== "Completed").length)],
@@ -160,8 +160,8 @@ export function buildReport({
           ...(activeCase
             ? {
                 lines: [
-                  ["Case", `${activeCase.case_id} — ${activeCase.title}`],
-                  ["Client", activeCase.client_name],
+                  ["Case", `${activeCase.case_id}: ${formatLinkedTitle(activeCase.title, activeCase.client_name)}`],
+                  ["Client", capitalizeInitial(activeCase.client_name)],
                   ["Service", activeCase.service_type],
                   ["Tax year", activeCase.tax_year],
                   ["Status", activeCase.status],
@@ -189,7 +189,7 @@ export function buildReport({
             headers: ["Case", "Client", "Status", "Progress", "Due"],
             rows: relevant.map((item) => [
               item.case_id,
-              item.client_name,
+              capitalizeInitial(item.client_name),
               item.status,
               `${item.progress || 0}%`,
               fmtDate(item.due_date),
@@ -205,8 +205,8 @@ export function buildReport({
       (request.items || [])
         .filter((item) => item.status !== "Received")
         .map((item) => [
-          request.client_name,
-          request.case_title || "—",
+          capitalizeInitial(request.client_name),
+          formatLinkedTitle(request.case_title, request.client_name) || "-",
           item.label,
           item.status,
           fmtDate(request.due_date),
@@ -235,7 +235,7 @@ export function buildReport({
             headers: ["Task", "Client", "Priority", "Due", "Status"],
             rows: tasks.map((task) => [
               task.title,
-              task.client_name || "—",
+              capitalizeInitial(task.client_name) || "-",
               task.priority,
               fmtDate(task.due_date),
               isOverdue(task.due_date, task.status) ? "Overdue" : task.status,
@@ -271,11 +271,11 @@ export function buildReport({
         {
           heading: "Client particulars",
           lines: [
-            ["Client", activeClient.name],
-            ["NTN", activeClient.ntn || "—"],
+            ["Client", capitalizeInitial(activeClient.name)],
+            ["NTN", activeClient.ntn || "-"],
             [
               "Years on file",
-              Array.from(new Set(records.map((record) => record.tax_year))).join(", ") || "—",
+              Array.from(new Set(records.map((record) => record.tax_year))).join(", ") || "-",
             ],
           ],
         },
@@ -312,7 +312,7 @@ export function buildReport({
     const explained = record.reported_income + adjustments - record.personal_expenses;
     return {
       title: "Wealth reconciliation worksheet",
-      subtitle: `${record.client_name} · Tax year ${record.tax_year}`,
+      subtitle: `${capitalizeInitial(record.client_name)} · Tax year ${record.tax_year}`,
       sections: [
         {
           heading: "Net wealth position",
@@ -335,7 +335,7 @@ export function buildReport({
           heading: "Adjustments and explanation",
           table: {
             headers: ["Adjustment", "Amount", "Evidence"],
-            rows: (record.adjustments || []).map((item) => [item.label, pkr(item.amount), item.note || "—"]),
+            rows: (record.adjustments || []).map((item) => [item.label, pkr(item.amount), item.note || "-"]),
           },
         },
         { heading: "Explanation", lines: [["Recorded explanation", record.explanation || "None recorded"]] },
@@ -353,9 +353,9 @@ export function buildReport({
           table: {
             headers: ["Client", "Notice", "Reference", "Tax year", "Due", "Status"],
             rows: notices.map((notice) => [
-              notice.client_name,
+              capitalizeInitial(notice.client_name),
               notice.notice_type,
-              notice.reference || "—",
+              notice.reference || "-",
               notice.tax_year,
               fmtDate(notice.response_deadline),
               notice.status,
@@ -386,7 +386,7 @@ export function buildReport({
                   return map;
                 }, new Map())
                 .values(),
-            ).map((item) => [item.label, ...years.map((year) => item.values[year] || "—")]),
+            ).map((item) => [item.label, ...years.map((year) => item.values[year] || "-")]),
           },
         },
       ],

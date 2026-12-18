@@ -37,14 +37,14 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { textareaClass } from "@/components/common/FormField";
 import { db, logActivity, useCollection, useInvalidate, useRecord } from "@/lib/data";
-import { fmtDate, initials, isOverdue, pkr } from "@/lib/format";
+import { capitalizeInitial, fmtDate, formatLinkedTitle, initials, isOverdue, pkr } from "@/lib/format";
 
 function Row({ label, value, mono }) {
   return (
     <div className="min-w-0">
       <p className="text-[10.5px] font-medium uppercase tracking-[0.1em] text-slate-400">{label}</p>
       <p className={`mt-0.5 truncate text-[12.5px] text-ink ${mono ? "font-mono text-[12px]" : ""}`}>
-        {value || "—"}
+        {value || "-"}
       </p>
     </div>
   );
@@ -166,8 +166,8 @@ export default function ClientDetailPage() {
 
       <PageHeader
         meta={<>Client profile · {client.client_type}</>}
-        title={client.name}
-        description={`${client.profession || "—"}${client.city ? ` · ${client.city}` : ""}`}
+        title={capitalizeInitial(client.name)}
+        description={`${client.profession || "-"}${client.city ? ` · ${client.city}` : ""}`}
       >
         <Button variant="outline" onClick={() => setEditOpen(true)} className="h-9 gap-1.5 text-[13px]">
           <Pencil className="h-3.5 w-3.5" /> Edit
@@ -267,9 +267,9 @@ export default function ClientDetailPage() {
                     <Phone className="mt-0.5 h-3.5 w-3.5 text-slate-400" />
                     <div className="min-w-0">
                       <p className="text-[10px] uppercase tracking-wide text-slate-400">Phone</p>
-                      <p className="truncate text-[12px] text-ink">{client.phone || "—"}</p>
+                      <p className="truncate text-[12px] text-ink">{client.phone || "-"}</p>
                       <p className="truncate text-[10.5px] text-muted-foreground">
-                        WhatsApp {client.whatsapp || "—"}
+                        WhatsApp {client.whatsapp || "-"}
                       </p>
                     </div>
                   </div>
@@ -277,14 +277,14 @@ export default function ClientDetailPage() {
                     <Mail className="mt-0.5 h-3.5 w-3.5 text-slate-400" />
                     <div className="min-w-0">
                       <p className="text-[10px] uppercase tracking-wide text-slate-400">Email</p>
-                      <p className="truncate text-[12px] text-ink">{client.email || "—"}</p>
+                      <p className="truncate text-[12px] text-ink">{client.email || "-"}</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2">
                     <MapPin className="mt-0.5 h-3.5 w-3.5 text-slate-400" />
                     <div className="min-w-0">
                       <p className="text-[10px] uppercase tracking-wide text-slate-400">Address</p>
-                      <p className="text-[12px] leading-snug text-ink">{client.address || "—"}</p>
+                      <p className="text-[12px] leading-snug text-ink">{client.address || "-"}</p>
                     </div>
                   </div>
                 </div>
@@ -362,7 +362,7 @@ export default function ClientDetailPage() {
                       className="flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-slate-50 sm:flex-row sm:items-center"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13px] font-medium text-ink">{item.title}</p>
+                        <p className="truncate text-[13px] font-medium text-ink">{formatLinkedTitle(item.title, client.name)}</p>
                         <p className="text-[11px] text-muted-foreground">
                           {item.case_id} · {item.service_type} · TY {item.tax_year}
                         </p>
@@ -405,7 +405,7 @@ export default function ClientDetailPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[12.5px] font-medium text-ink">{doc.name}</p>
                       <p className="text-[11px] text-muted-foreground">
-                        {doc.doc_type} · {doc.uploaded_by || "Client"} · {fmtDate(doc.created_date)}
+                        {doc.doc_type} · {capitalizeInitial(doc.uploaded_by || "Client")} · {fmtDate(doc.created_date)}
                       </p>
                     </div>
                     <StatusBadge status={doc.status} />
@@ -452,7 +452,7 @@ export default function ClientDetailPage() {
                         className="block px-4 py-3 transition-colors hover:bg-slate-50"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <p className="truncate text-[12.5px] font-medium text-ink">{request.title}</p>
+                          <p className="truncate text-[12.5px] font-medium text-ink">{formatLinkedTitle(request.title, request.client_name)}</p>
                           <StatusBadge status={request.status} />
                         </div>
                         <div className="mt-1.5 flex items-center gap-2">

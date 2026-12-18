@@ -14,7 +14,7 @@ import { inputClass } from "@/components/common/FormField";
 import { db, useCollection } from "@/lib/data";
 import { usePracticeProfile } from "@/features/workspace/lib/usePracticeProfile";
 import { REPORT_TYPES } from "@/features/reports/config/report-types";
-import { fmtDate, isOverdue, pkr } from "@/lib/format";
+import { capitalizeInitial, fmtDate, isOverdue, pkr } from "@/lib/format";
 
 export default function ReportsPage() {
   const { practiceName } = usePracticeProfile();
@@ -82,7 +82,7 @@ export default function ReportsPage() {
       <PageHeader
         meta="Workpapers"
         title="Reports & workpapers"
-        description="Assemble a printable summary from the records already saved against a client or case — no retyping."
+        description="Assemble a printable summary from records already saved against a client or case. No retyping is needed."
       >
         <Button
           variant="outline"
@@ -136,7 +136,7 @@ export default function ReportsPage() {
                 >
                   {clients.map((client) => (
                     <option key={client.id} value={client.id}>
-                      {client.name}
+                      {capitalizeInitial(client.name)}
                     </option>
                   ))}
                 </select>

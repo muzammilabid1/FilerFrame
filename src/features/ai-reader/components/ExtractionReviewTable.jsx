@@ -226,7 +226,7 @@ export default function ExtractionReviewTable({ fields, onDecide, onCorrect, onA
                       disabled={readOnly}
                     />
                   </td>
-                  <td className="px-3 py-2 text-[11px] text-muted-foreground">{field.source_page || "—"}</td>
+                  <td className="px-3 py-2 text-[11px] text-muted-foreground">{field.source_page || "-"}</td>
                   <td className="px-3 py-2">
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10.5px] font-medium ring-1 ring-inset ${
@@ -248,7 +248,7 @@ export default function ExtractionReviewTable({ fields, onDecide, onCorrect, onA
                             onClick={() => onDecide(field.label, action.status)}
                             disabled={readOnly}
                             title={action.label}
-                            aria-label={`${action.label} — ${field.label}`}
+                            aria-label={`${action.label} for ${field.label}`}
                             aria-pressed={active}
                             className={`inline-flex min-h-8 items-center gap-1.5 rounded-md px-2 text-[10.5px] font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                               active ? action.active : `bg-slate-100 text-slate-600 ${action.idle}`

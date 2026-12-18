@@ -10,7 +10,7 @@ import EmptyState from "@/components/common/EmptyState";
 import ClientFormDialog from "@/features/clients/components/ClientFormDialog";
 import { Button } from "@/components/ui/button";
 import { db, useCollection } from "@/lib/data";
-import { initials, fmtDate } from "@/lib/format";
+import { capitalizeInitial, initials, fmtDate } from "@/lib/format";
 import { inputClass } from "@/components/common/FormField";
 
 export default function ClientsPage() {
@@ -155,16 +155,16 @@ export default function ClientsPage() {
                         </span>
                         <span className="min-w-0">
                           <span className="block truncate text-[13px] font-medium text-ink group-hover:text-brand-strong">
-                            {client.name}
+                            {capitalizeInitial(client.name)}
                           </span>
                           <span className="block truncate text-[11px] text-muted-foreground">
-                            {client.profession || "—"}
+                            {client.profession || "-"}
                           </span>
                         </span>
                       </Link>
                     </td>
                     <td className="px-4 py-3 text-[12px] text-slate-600">{client.client_type}</td>
-                    <td className="px-4 py-3 text-[12px] text-slate-600">{client.city || "—"}</td>
+                    <td className="px-4 py-3 text-[12px] text-slate-600">{client.city || "-"}</td>
                     <td className="px-4 py-3">
                       <span className="num text-[12.5px] font-medium text-ink">{openCasesFor(client)}</span>
                     </td>
@@ -180,7 +180,7 @@ export default function ClientsPage() {
                           clientId: client.id,
                         })}
                         className="inline-grid h-7 w-7 place-items-center rounded-md text-slate-400 hover:bg-white hover:text-brand-strong"
-                        aria-label={`Open ${client.name}`}
+                        aria-label={`Open ${capitalizeInitial(client.name)}`}
                       >
                         <ChevronRight className="h-4 w-4" />
                       </Link>
@@ -203,9 +203,9 @@ export default function ClientsPage() {
                     {initials(client.name)}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-medium text-ink">{client.name}</p>
+                    <p className="truncate text-[13px] font-medium text-ink">{capitalizeInitial(client.name)}</p>
                     <p className="truncate text-[11.5px] text-muted-foreground">
-                      {client.client_type} · {client.city || "—"}
+                      {client.client_type} · {client.city || "-"}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       <StatusBadge status={client.status} />

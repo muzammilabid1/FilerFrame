@@ -41,7 +41,7 @@ export default function ClientLinkCard({ request, client, linkedCase, language =
       }
       setLinkToken(result.token || result.link?.token || "");
       await refresh();
-      toast.success("Client portal link ready — copy it or send it on WhatsApp");
+      toast.success("Client portal link ready. Copy it or send it on WhatsApp.");
     } catch {
       toast.error("The link could not be created.");
     } finally {
@@ -86,7 +86,7 @@ export default function ClientLinkCard({ request, client, linkedCase, language =
       message,
       status: "WhatsApp opened",
     });
-    toast.success("WhatsApp opened with a prepared draft — nothing was sent automatically");
+    toast.success("WhatsApp opened with a prepared draft. Nothing was sent automatically.");
   };
 
   const revokeLink = async () => {
@@ -101,7 +101,7 @@ export default function ClientLinkCard({ request, client, linkedCase, language =
       }
       setLinkToken("");
       await refresh();
-      toast.success("Link withdrawn — it can no longer be opened");
+      toast.success("Link withdrawn. It can no longer be opened.");
     } finally {
       setBusy("");
       setConfirming(false);
@@ -179,7 +179,7 @@ export default function ClientLinkCard({ request, client, linkedCase, language =
             {active.access_count || 0} open
             {(active.access_count || 0) === 1 ? "" : "s"}
             {active.last_used_at ? ` · last opened ${fmtDate(active.last_used_at)}` : ""}. The link opens this
-            request only — never the dashboard.
+            request only, never the dashboard.
           </p>
         </>
       ) : (
@@ -202,7 +202,7 @@ export default function ClientLinkCard({ request, client, linkedCase, language =
           </Button>
           {previous.length > 0 && (
             <p className="mt-3 text-[11px] text-muted-foreground">
-              {previous.length} earlier link{previous.length === 1 ? "" : "s"} on this request — expired or
+              {previous.length} earlier link{previous.length === 1 ? "" : "s"} on this request, expired or
               withdrawn.
             </p>
           )}

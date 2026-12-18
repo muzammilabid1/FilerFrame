@@ -195,7 +195,7 @@ export default function RequestBuilderDialog({ open, onOpenChange, clientId, cas
                 <option value="">Select client</option>
                 {clients.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.name}
+                    {capitalizeInitial(item.name)}
                   </option>
                 ))}
               </select>
@@ -265,7 +265,7 @@ export default function RequestBuilderDialog({ open, onOpenChange, clientId, cas
               onChange={(event) => setOpenAfter(event.target.checked)}
               className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 accent-[hsl(var(--brand))]"
             />
-            Open WhatsApp after creating — prepares a draft only, nothing is sent automatically
+            Open WhatsApp after creating. A draft will be prepared, but not sent automatically.
           </label>
 
           <DialogFooter>

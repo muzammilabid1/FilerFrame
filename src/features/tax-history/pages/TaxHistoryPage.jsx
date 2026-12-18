@@ -9,7 +9,7 @@ import EmptyState from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
 import { inputClass } from "@/components/common/FormField";
 import { db, logActivity, useCollection, useInvalidate } from "@/lib/data";
-import { fmtDate, pkr } from "@/lib/format";
+import { capitalizeInitial, fmtDate, pkr } from "@/lib/format";
 import { financialReviewForClient } from "@/lib/financial-review";
 import FinancialRecordFormDialog from "@/features/tax-history/components/FinancialRecordFormDialog";
 
@@ -131,7 +131,7 @@ export default function TaxHistoryPage() {
       <PageHeader
         meta="Institutional memory"
         title="Client tax history"
-        description="Confirmed figures from earlier years, so the same information is never collected twice — and never assumed to still be accurate."
+        description="Confirmed figures from earlier years, so the same information is not collected twice or assumed to still be accurate."
       >
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <select
@@ -142,7 +142,7 @@ export default function TaxHistoryPage() {
           >
             {clients.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name}
+                {capitalizeInitial(item.name)}
               </option>
             ))}
           </select>
@@ -269,13 +269,13 @@ export default function TaxHistoryPage() {
                                   )}
                                 </>
                               ) : (
-                                <span className="text-slate-300">—</span>
+                                <span className="text-slate-300">-</span>
                               )}
                             </td>
                           ))}
                           <td className="px-4 py-2.5 text-right">
                             {delta === null ? (
-                              <span className="text-[11px] text-slate-300">—</span>
+                              <span className="text-[11px] text-slate-300">-</span>
                             ) : (
                               <span
                                 className={`inline-flex items-center gap-0.5 text-[11.5px] font-medium ${
@@ -305,7 +305,7 @@ export default function TaxHistoryPage() {
 
             <SectionCard
               title="Questions to confirm before reuse"
-              subtitle="Generated from year-on-year differences — never assume last year's position still holds"
+              subtitle="Generated from year-on-year differences. Verify that last year's position is still accurate."
               action={
                 <Button
                   size="sm"
@@ -347,7 +347,7 @@ export default function TaxHistoryPage() {
                     className="flex items-center justify-between gap-3 border-b border-border/60 pb-2 last:border-0"
                   >
                     <span className="text-slate-500">{label}</span>
-                    <span className="text-right font-medium text-ink">{value || "—"}</span>
+                    <span className="text-right font-medium text-ink">{value || "-"}</span>
                   </div>
                 ))}
               </div>

@@ -1,5 +1,5 @@
 // Post-auth destination shared by the local Auth.js pages.
-// Keep the check in one place — it is security-sensitive.
+// Keep the check in one place because it is security-sensitive.
 //
 // Reads ?returnTo= or a legacy ?from_url= value. A same-origin check alone is not enough: a
 // value like "/.//evil.com" or "/\evil.com" parses same-origin but normalizes

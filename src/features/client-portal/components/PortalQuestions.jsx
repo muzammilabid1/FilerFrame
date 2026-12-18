@@ -47,7 +47,7 @@ export default function PortalQuestions({ token, questions, onSaved }) {
     <section className="surface p-5 sm:p-6">
       <h2 className="font-heading text-[15px] font-semibold text-ink">A few questions</h2>
       <p className="mt-1 text-[12px] text-muted-foreground">
-        Your consultant needs these answers to prepare your case. Save them as you go — you can come back to
+        Your consultant needs these answers to prepare your case. Save them as you go. You can come back to
         this link.
       </p>
 

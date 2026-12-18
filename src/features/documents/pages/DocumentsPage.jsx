@@ -12,7 +12,7 @@ import { inputClass, textareaClass } from "@/components/common/FormField";
 import { db, logActivity, useCollection, useInvalidate } from "@/lib/data";
 import { privateFileUrl, uploadPrivateFile } from "@/lib/data/files";
 import { DOC_CATEGORIES, DOC_STATUSES } from "@/features/documents/config/documents";
-import { fmtDate } from "@/lib/format";
+import { capitalizeInitial, fmtDate } from "@/lib/format";
 import { usePracticeProfile } from "@/features/workspace/lib/usePracticeProfile";
 
 export default function DocumentsPage() {
@@ -216,7 +216,7 @@ export default function DocumentsPage() {
       <PageHeader
         meta="Document management"
         title="Documents"
-        description="One organised library instead of WhatsApp threads and desktop folders — every file tied to a client and a case."
+        description="One organised library instead of WhatsApp threads and desktop folders. Every file is tied to a client and a case."
       >
         {view === "active" && (
           <Button variant="outline" onClick={() => setUploadOpen(true)} className="h-9 gap-1.5 text-[13px]">
@@ -341,9 +341,9 @@ export default function DocumentsPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-[11.5px] text-slate-600">{doc.client_name}</td>
+                  <td className="px-4 py-3 text-[11.5px] text-slate-600">{capitalizeInitial(doc.client_name)}</td>
                   <td className="px-4 py-3 text-[11.5px] text-slate-600">{doc.category}</td>
-                  <td className="px-4 py-3 text-[11.5px] text-slate-600">{doc.uploaded_by}</td>
+                      <td className="px-4 py-3 text-[11.5px] text-slate-600">{capitalizeInitial(doc.uploaded_by)}</td>
                   <td className="px-4 py-3 text-[11.5px] text-muted-foreground">
                     {fmtDate(view === "trash" ? doc.deleted_at : doc.created_date)}
                   </td>
@@ -399,7 +399,7 @@ export default function DocumentsPage() {
                     <StatusBadge status={doc.status} />
                   </div>
                   <p className="mt-0.5 text-[11px] text-muted-foreground">
-                    {doc.client_name} · {doc.doc_type} · {fmtDate(doc.created_date)}
+                    {capitalizeInitial(doc.client_name)} · {doc.doc_type} · {fmtDate(doc.created_date)}
                   </p>
                 </button>
                 <div className="mt-2 pl-1">
@@ -450,7 +450,7 @@ export default function DocumentsPage() {
           <DialogHeader>
             <DialogTitle className="pr-6 text-[15px]">{preview?.name}</DialogTitle>
             <DialogDescription>
-              {preview?.client_name} · {preview?.doc_type}
+              {capitalizeInitial(preview?.client_name)} · {preview?.doc_type}
             </DialogDescription>
           </DialogHeader>
 
@@ -490,12 +490,12 @@ export default function DocumentsPage() {
                 </div>
                 <div>
                   <p className="text-[10px] uppercase tracking-wide text-slate-400">Uploaded by</p>
-                  <p className="text-ink">{preview.uploaded_by}</p>
+                  <p className="text-ink">{capitalizeInitial(preview.uploaded_by)}</p>
                 </div>
                 <div>
                   <p className="text-[10px] uppercase tracking-wide text-slate-400">Linked case</p>
                   <p className="text-ink">
-                    {cases.find((item) => item.id === preview.case_id)?.case_id || "—"}
+                    {cases.find((item) => item.id === preview.case_id)?.case_id || "-"}
                   </p>
                 </div>
                 <div>
@@ -564,7 +564,7 @@ export default function DocumentsPage() {
                 <option value="">Select client</option>
                 {clients.map((client) => (
                   <option key={client.id} value={client.id}>
-                    {client.name}
+                    {capitalizeInitial(client.name)}
                   </option>
                 ))}
               </select>

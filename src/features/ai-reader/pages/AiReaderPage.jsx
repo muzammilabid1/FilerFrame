@@ -34,7 +34,7 @@ import { inputClass } from "@/components/common/FormField";
 import { db, logActivity, useCollection, useInvalidate } from "@/lib/data";
 import { privateFileUrl } from "@/lib/data/files";
 import { useAuth } from "@/features/auth/components/AuthProvider";
-import { fmtDate } from "@/lib/format";
+import { capitalizeInitial, fmtDate } from "@/lib/format";
 import { extractDocument } from "@/features/ai-reader/services/extraction";
 import {
   canAccept,
@@ -293,7 +293,7 @@ export default function AiReaderPage() {
           `${missingRequired} extracted value${missingRequired > 1 ? "s are" : " is"} blank. Enter the value from the source or mark it not applicable.`,
         );
       } else {
-        toast.success(`Read ${next.length} fields from the uploaded file — review each one`);
+        toast.success(`Read ${next.length} fields from the uploaded file. Review each one.`);
       }
     } finally {
       setBusy(false);
@@ -368,7 +368,7 @@ export default function AiReaderPage() {
       case_id: selected.case_id,
     });
     setSaving(false);
-    toast.success("Review saved — the document stays open for further checks");
+    toast.success("Review saved. The document stays open for further checks.");
   };
 
   const acceptDocument = async () => {
@@ -509,7 +509,7 @@ export default function AiReaderPage() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[12px] font-medium text-ink">{doc.name}</span>
                     <span className="block truncate text-[10.5px] text-muted-foreground">
-                      {doc.doc_type} · {doc.client_name}
+                      {doc.doc_type} · {capitalizeInitial(doc.client_name)}
                     </span>
                     <span className="mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground">
                       {doc.has_file ? (
@@ -556,7 +556,7 @@ export default function AiReaderPage() {
             <div className="grid min-w-0 gap-5 min-[1800px]:grid-cols-[minmax(0,1.15fr)_minmax(420px,0.85fr)]">
               <SectionCard
                 title={selected.name}
-                subtitle={`${selected.client_name} · ${selected.doc_type} · added ${fmtDate(selected.created_date)}`}
+                subtitle={`${capitalizeInitial(selected.client_name)} · ${selected.doc_type} · added ${fmtDate(selected.created_date)}`}
                 action={
                   <Button
                     onClick={startExtraction}
@@ -593,9 +593,9 @@ export default function AiReaderPage() {
                       <ShieldAlert className="h-3 w-3" />
                     )}
                     {method === "Live AI"
-                      ? "Live AI extraction — read from the uploaded file"
+                      ? "Live AI extraction from the uploaded file"
                       : method === "Simulated"
-                        ? "Legacy sample data — not AI output"
+                        ? "Legacy sample data, not AI output"
                         : selected.extraction_status === "Failed"
                           ? "Extraction did not finish"
                           : "Not analyzed"}
@@ -615,7 +615,7 @@ export default function AiReaderPage() {
                   )}
                   {accepted && (
                     <span className="text-[10.5px] font-medium text-emerald-700">
-                      Accepted by {selected.accepted_by}
+                      Accepted by {capitalizeInitial(selected.accepted_by)}
                     </span>
                   )}
                 </div>

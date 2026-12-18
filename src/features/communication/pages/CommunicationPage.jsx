@@ -20,7 +20,7 @@ import {
 } from "@/features/communication/lib/case-request";
 import { buildReminderQueue } from "@/features/reminders/lib/reminders";
 import ClientLinkCard from "@/features/requests/components/ClientLinkCard";
-import { fmtDate, relative } from "@/lib/format";
+import { capitalizeInitial, fmtDate, relative } from "@/lib/format";
 
 const LANGUAGES = ["English", "Urdu", "Roman Urdu"];
 
@@ -103,7 +103,7 @@ export default function CommunicationPage() {
       ? pendingItems.map((item) => `• ${item}`).join("\n")
       : "• No outstanding documents";
     const filled = template.body[language]
-      .replaceAll("{{client}}", client.name)
+      .replaceAll("{{client}}", capitalizeInitial(client.name))
       .replaceAll("{{service}}", activeCase?.service_type || "tax matter")
       .replaceAll("{{tax_year}}", activeCase?.tax_year || "2026")
       .replaceAll("{{due}}", fmtDate(activeCase?.due_date))
@@ -242,7 +242,7 @@ export default function CommunicationPage() {
               >
                 {clients.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.name}
+                    {capitalizeInitial(item.name)}
                   </option>
                 ))}
               </select>
@@ -285,10 +285,10 @@ export default function CommunicationPage() {
                 onChange={(event) => setRelatedReminderKey(event.target.value)}
                 className={inputClass}
               >
-                <option value="">General contact — leave reminders unchanged</option>
+                <option value="">General contact. Leave reminders unchanged.</option>
                 {reminderOptions.map((item) => (
                   <option key={item.key} value={item.key}>
-                    {item.kind}: {item.label} — {item.dueDate ? fmtDate(item.dueDate) : "no deadline"}
+                    {item.kind}: {item.label} ({item.dueDate ? fmtDate(item.dueDate) : "no deadline"})
                   </option>
                 ))}
               </select>
@@ -315,7 +315,7 @@ export default function CommunicationPage() {
           <div className="mt-3">
             <p className="mb-1.5 text-[11px] text-muted-foreground">
               {pendingItems.length} outstanding item
-              {pendingItems.length === 1 ? "" : "s"} inserted automatically — edit freely before sending.
+              {pendingItems.length === 1 ? "" : "s"} inserted automatically. Edit freely before sending.
             </p>
             <textarea
               value={message}
@@ -373,7 +373,7 @@ export default function CommunicationPage() {
                 {messages.map((entry) => (
                   <li key={entry.id} className="px-4 py-3">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="truncate text-[12px] font-medium text-ink">{entry.client_name}</p>
+                      <p className="truncate text-[12px] font-medium text-ink">{capitalizeInitial(entry.client_name)}</p>
                       <StatusBadge status={entry.channel} dot={false} />
                     </div>
                     <p className="mt-0.5 text-[10.5px] text-muted-foreground">

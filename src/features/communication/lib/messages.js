@@ -1,5 +1,5 @@
 import { db } from "@/lib/data/client";
-import { fmtDate } from "@/lib/format";
+import { capitalizeInitial, fmtDate, formatLinkedTitle } from "@/lib/format";
 import { normalizeWhatsAppNumber } from "@/features/communication/lib/whatsapp";
 
 // `portalLink` is the token-checked client portal address. Never substitute an
@@ -24,15 +24,15 @@ export function buildRequestMessage({
 
   return [
     language === "English"
-      ? `Assalam-o-Alaikum ${request.client_name},`
-      : `السلام علیکم ${request.client_name},`,
+      ? `Assalam-o-Alaikum ${capitalizeInitial(request.client_name)},`
+      : `السلام علیکم ${capitalizeInitial(request.client_name)},`,
     "",
-    `We are working on your ${serviceLabel || "tax matter"}${request.case_title ? ` (${request.case_title})` : ""}.`,
+    `We are working on your ${serviceLabel || "tax matter"}${request.case_title ? ` (${formatLinkedTitle(request.case_title, request.client_name)})` : ""}.`,
     "Please share clear photos or PDF copies of the following:",
     documents,
     due ? `Kindly send them by ${due}.` : "",
     "",
-    portalLink ? "You can upload everything through this secure link — no account is needed:" : "",
+    portalLink ? "You can upload everything through this secure link. No account is needed:" : "",
     link,
     "",
     portalLink ? "" : "We will send you a secure upload link shortly.",
@@ -59,7 +59,7 @@ export function buildReminderMessage({ clientName, practiceName, label, caseTitl
           : `Kindly send it by ${due}.`;
 
   return [
-    `Assalam-o-Alaikum ${clientName},`,
+    `Assalam-o-Alaikum ${capitalizeInitial(clientName)},`,
     "",
     `A gentle reminder about your tax matter${caseTitle ? ` (${caseTitle})` : ""}.`,
     `Still pending from your side: ${label}.`,

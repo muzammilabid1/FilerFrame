@@ -491,7 +491,7 @@ export async function submitClientPortalFile(
         workspace_id: context.link.workspace_id,
         actor: "Client (portal)",
         action: "Document received via client portal",
-        detail: `${itemLabel} — ${safeName}`,
+        detail: `${itemLabel}: ${safeName}`,
         entity_type: "document",
         entity_id: context.request.id,
         client_id: context.request.client_id,

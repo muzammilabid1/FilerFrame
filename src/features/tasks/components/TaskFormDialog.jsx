@@ -13,6 +13,7 @@ import FormField, { inputClass, textareaClass } from "@/components/common/FormFi
 import { db, logActivity, useCollection, useInvalidate } from "@/lib/data";
 import { PRIORITIES } from "@/lib/constants/priorities";
 import { TASK_STATUSES } from "@/features/tasks/config/statuses";
+import { capitalizeInitial } from "@/lib/format";
 
 export default function TaskFormDialog({ open, onOpenChange, task, fixedClientId, fixedCaseId, onSaved }) {
   const { data: clients = [] } = useCollection("clients", db.clients);
@@ -152,7 +153,7 @@ export default function TaskFormDialog({ open, onOpenChange, task, fixedClientId
                 <option value="">No client</option>
                 {clients.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.name}
+                    {capitalizeInitial(item.name)}
                   </option>
                 ))}
               </select>

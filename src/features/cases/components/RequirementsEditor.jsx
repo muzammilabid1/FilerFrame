@@ -11,6 +11,7 @@ import { serviceTemplate } from "@/features/cases/config/services";
 import RequestBuilderDialog from "@/features/requests/components/RequestBuilderDialog";
 import { cn } from "@/lib/utils";
 import { usePracticeProfile } from "@/features/workspace/lib/usePracticeProfile";
+import { capitalizeInitial } from "@/lib/format";
 
 const NEXT_STATUS = {
   Missing: "Requested",
@@ -114,7 +115,7 @@ export default function RequirementsEditor({ caseRecord }) {
     <div className="space-y-4">
       <SectionCard
         title="Intelligent requirements collector"
-        subtitle="Suggested from the service type — editable, with requested / received / missing tracking"
+        subtitle="Suggested from the service type. You can edit it and track requested, received, and missing items."
         action={
           <div className="flex flex-wrap gap-2">
             {!checklist.length && (
@@ -237,7 +238,7 @@ export default function RequirementsEditor({ caseRecord }) {
           <DialogHeader>
             <DialogTitle>Client questionnaire preview</DialogTitle>
             <DialogDescription>
-              How {caseRecord.client_name} would see this checklist in a document request.
+              How {capitalizeInitial(caseRecord.client_name)} would see this checklist in a document request.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
