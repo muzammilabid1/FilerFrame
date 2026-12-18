@@ -18,6 +18,7 @@ import { db, logActivity, useCollection, useInvalidate } from "@/lib/data";
 import { serviceTemplate } from "@/features/cases/config/services";
 import { usePracticeProfile } from "@/features/workspace/lib/usePracticeProfile";
 import { buildRequestMessage, logCommunication, openWhatsApp } from "@/features/communication/lib/messages";
+import { capitalizeInitial } from "@/lib/format";
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
@@ -81,7 +82,7 @@ export default function RequestBuilderDialog({ open, onOpenChange, clientId, cas
     let created;
     try {
       created = await db.requests.create({
-        title: `${linkedCase?.service_type || "Document request"} — ${client?.name || ""}`,
+        title: `${linkedCase?.service_type || "Document request"} · ${capitalizeInitial(client?.name)}`,
         client_id: form.client_id,
         client_name: client?.name || "",
         case_id: form.case_id,

@@ -68,6 +68,11 @@ export const initials = (name = "") =>
     .map((part) => part[0].toUpperCase())
     .join("");
 
+export const capitalizeInitial = (value = "") => {
+  const trimmed = typeof value === "string" ? value.trim() : "";
+  return trimmed ? `${trimmed[0].toLocaleUpperCase()}${trimmed.slice(1)}` : "";
+};
+
 export const relative = (iso) => {
   if (!iso) return "—";
   const then = new Date(iso).getTime();

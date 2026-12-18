@@ -11,7 +11,8 @@ import RequestBuilderDialog from "@/features/requests/components/RequestBuilderD
 import { Button } from "@/components/ui/button";
 import { inputClass } from "@/components/common/FormField";
 import { db, useCollection } from "@/lib/data";
-import { fmtDate, isOverdue } from "@/lib/format";
+import { capitalizeInitial, fmtDate, isOverdue } from "@/lib/format";
+import { formatRequestTitle } from "@/features/requests/lib/presentation";
 
 export default function RequestsPage() {
   const { data: requests = [] } = useCollection("requests", db.requests);
@@ -89,13 +90,13 @@ export default function RequestsPage() {
                         })}
                         className="truncate text-[13.5px] font-medium text-ink hover:text-brand-strong"
                       >
-                        {request.title}
+                        {formatRequestTitle(request.title, request.client_name)}
                       </Link>
                       <StatusBadge status={request.status} />
                       {isOverdue(request.due_date, request.status) && <StatusBadge status="Overdue" />}
                     </div>
                     <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-                      {request.client_name} · {request.case_title || "No linked case"} · requested{" "}
+                      {capitalizeInitial(request.client_name)} · {request.case_title || "No linked case"} · requested{" "}
                       {fmtDate(request.requested_date || request.created_date)} · reply by{" "}
                       {fmtDate(request.due_date)}
                     </p>

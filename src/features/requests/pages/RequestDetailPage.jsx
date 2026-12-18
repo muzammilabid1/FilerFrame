@@ -29,7 +29,8 @@ import { WHATSAPP_NUMBER_HELP } from "@/features/communication/lib/whatsapp";
 import { requestStatusFromItems, syncCaseChecklist } from "@/features/cases/lib/checklist";
 import { activeClientLink, clientLinkUrl, useClientLinks } from "@/features/requests/lib/client-links";
 import ClientLinkCard from "@/features/requests/components/ClientLinkCard";
-import { fmtDate } from "@/lib/format";
+import { capitalizeInitial, fmtDate } from "@/lib/format";
+import { formatRequestTitle } from "@/features/requests/lib/presentation";
 
 const ITEM_STATUSES = ["Requested", "Received", "Replacement Required", "Not Applicable"];
 
@@ -159,7 +160,7 @@ export default function RequestDetailPage() {
 
       <PageHeader
         meta="Document request"
-        title={request.title}
+        title={formatRequestTitle(request.title, request.client_name)}
         description={
           <>
             <Link
@@ -168,7 +169,7 @@ export default function RequestDetailPage() {
               })}
               className="font-medium text-brand-strong hover:underline"
             >
-              {request.client_name}
+              {capitalizeInitial(request.client_name)}
             </Link>
             {request.case_id && linkedCase ? (
               <>

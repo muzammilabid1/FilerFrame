@@ -14,10 +14,11 @@ import { db, logActivity, useCollection, useInvalidate } from "@/lib/data";
 import { CASE_STATUSES } from "@/features/cases/config/statuses";
 import { PRIORITIES } from "@/lib/constants/priorities";
 import { SERVICE_TYPES, serviceTemplate } from "@/features/cases/config/services";
+import { capitalizeInitial } from "@/lib/format";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const suggestedCaseTitle = (serviceType, clientName) =>
-  `${serviceType}${clientName ? ` \u2014 ${clientName}` : ""}`.trim();
+  `${serviceType}${clientName ? ` · ${capitalizeInitial(clientName)}` : ""}`.trim();
 
 export default function CaseFormDialog({ open, onOpenChange, fixedClientId, caseRecord, onSaved }) {
   const { data: clients = [] } = useCollection("clients", db.clients);
