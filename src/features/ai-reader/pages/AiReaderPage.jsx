@@ -193,8 +193,8 @@ export default function AiReaderPage() {
   const sourceIsPdf = /\.pdf$/i.test(selected?.name || "");
 
   const addManualField = ({ label, value, source_page, required }) => {
-    if (fields.length >= 40) {
-      toast.error("This review already has the maximum of 40 fields");
+    if (fields.length >= 100) {
+      toast.error("This review already has the maximum of 100 fields");
       return;
     }
     setFields((current) => [

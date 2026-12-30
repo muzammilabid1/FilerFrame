@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, X, Ban, PencilLine, Plus } from "lucide-react";
 import { inputClass } from "@/components/common/FormField";
 import { Button } from "@/components/ui/button";
+import { MAX_REVIEW_FIELDS } from "@/features/ai-reader/lib/extraction";
 
 const CONFIDENCE_CLASS = {
   High: "bg-emerald-50 text-emerald-700 ring-emerald-200",
@@ -58,8 +59,8 @@ export default function ExtractionReviewTable({ fields, onDecide, onCorrect, onA
       setAddError("A field with this name already exists.");
       return;
     }
-    if (fields.length >= 40) {
-      setAddError("A review can contain at most 40 fields.");
+    if (fields.length >= MAX_REVIEW_FIELDS) {
+      setAddError(`A review can contain at most ${MAX_REVIEW_FIELDS} fields.`);
       return;
     }
     onAddField({ ...newField, label, value });
@@ -76,7 +77,7 @@ export default function ExtractionReviewTable({ fields, onDecide, onCorrect, onA
             type="button"
             size="sm"
             variant="outline"
-            disabled={fields.length >= 40}
+            disabled={fields.length >= MAX_REVIEW_FIELDS}
             onClick={() => setAdding((value) => !value)}
           >
             <Plus className="mr-1.5 h-3.5 w-3.5" /> Add a missed field
@@ -132,7 +133,7 @@ export default function ExtractionReviewTable({ fields, onDecide, onCorrect, onA
               onChange={(event) => setNewField((current) => ({ ...current, required: event.target.checked }))}
               className="h-4 w-4 rounded border-border accent-brand-strong"
             />
-            Required before accepting
+            Require a review decision before acceptance
           </label>
           {addError && <p className="text-[11px] text-rose-700 sm:col-span-2">{addError}</p>}
           <div className="flex justify-end gap-2 sm:col-span-2">
@@ -195,7 +196,7 @@ export default function ExtractionReviewTable({ fields, onDecide, onCorrect, onA
                         missing && field.required ? "text-amber-700" : "text-slate-400"
                       }`}
                     >
-                      {field.required ? "Required" : "Optional"}
+                      {field.required ? "Review required" : "Optional"}
                       {missing && field.required ? " · not found" : ""}
                     </p>
                   </td>

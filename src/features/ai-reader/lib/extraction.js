@@ -37,6 +37,7 @@ const GENERIC = {
 };
 
 export const SUPPORTED_TYPES = Object.keys(DOCUMENT_TYPES);
+export const MAX_REVIEW_FIELDS = 100;
 
 // The stored doc_type is a friendly label chosen by the lawyer, so match loosely.
 export function specFor(docType = "") {
@@ -115,7 +116,7 @@ const ALIASES = {
   "Notice Date": ["notice date", "date of notice", "issue date"],
   "Response Deadline": ["response deadline", "reply by", "response due", "deadline"],
   "Document Type": ["document type", "type of document", "document"],
-  "Taxpayer / Client": ["taxpayer client", "taxpayer", "client", "name"],
+  "Taxpayer / Client": ["taxpayer client", "taxpayer", "taxpayer name", "name of taxpayer", "client"],
   Date: ["date"],
   Reference: ["reference"],
 };
@@ -145,7 +146,7 @@ export function canonicalLabel(rawLabel = "", docType = "") {
     all.find((label) =>
       (ALIASES[label] || []).some((alias) => {
         const normalized = normalize(alias);
-        return normalized.length > 3 && (raw.includes(normalized) || normalized.includes(raw));
+        return normalized.length >= 8 && (raw.includes(normalized) || normalized.includes(raw));
       }),
     ) || null
   );
@@ -174,10 +175,10 @@ export function preserveReviewedFields(nextFields = [], previousFields = []) {
     const key = normalize(field.label);
     if (!seen.has(key)) merged.push(field);
   });
-  if (merged.length <= 40) return merged;
+  if (merged.length <= MAX_REVIEW_FIELDS) return merged;
   const protectedRows = merged.filter((field) => byLabel.get(normalize(field.label)) === field);
   const newRows = merged.filter((field) => byLabel.get(normalize(field.label)) !== field);
-  return [...protectedRows, ...newRows].slice(0, 40);
+  return [...protectedRows, ...newRows].slice(0, MAX_REVIEW_FIELDS);
 }
 
 // A document may only be accepted once every required field has a human decision.
@@ -228,7 +229,7 @@ export function toReviewFields(rawFields, docType, { dynamic = false } = {}) {
 
   (rawFields || []).forEach((field) => {
     if (!field || typeof field.label !== "string" || !field.label.trim()) return;
-    const label = canonicalLabel(field.label, docType) || field.label.trim();
+    const label = dynamic ? field.label.trim() : canonicalLabel(field.label, docType) || field.label.trim();
     const value = String(field.value ?? "").trim();
     const row = {
       label,
@@ -257,7 +258,7 @@ export function toReviewFields(rawFields, docType, { dynamic = false } = {}) {
     if (![...found.keys()].some((key) => sameLabel(key, label))) found.set(label, emptyRequiredRow(label));
   });
 
-  const rows = orderRows([...found.values()], required).slice(0, 40);
+  const rows = orderRows([...found.values()], required).slice(0, MAX_REVIEW_FIELDS);
   return rows.map((row) => ({ ...row, missing: !(row.corrected_value || row.value) }));
 }
 
