@@ -158,13 +158,21 @@ export function buildReport({
   }
 
   if (type === "case-progress") {
-    const relevant = activeCase ? [activeCase] : cases.slice(0, 12);
+    const relevant = activeCase
+      ? [activeCase]
+      : activeClient
+        ? cases.filter((item) => item.client_id === activeClient.id).slice(0, 12)
+        : cases.slice(0, 12);
     return {
       title: "Case progress report",
       subtitle,
       sections: [
         {
-          heading: activeCase ? "Case detail" : "All cases",
+          heading: activeCase
+            ? "Case detail"
+            : activeClient
+              ? `Cases for ${capitalizeInitial(activeClient.name)}`
+              : "All cases",
           ...(activeCase
             ? {
                 lines: [

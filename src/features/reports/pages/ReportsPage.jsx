@@ -44,7 +44,10 @@ export default function ReportsPage() {
   const activeCase =
     type === "accepted-extraction"
       ? cases.find((item) => item.id === activeDocument?.case_id)
-      : cases.find((item) => item.id === caseId) || cases.find((item) => item.client_id === activeClient?.id);
+      : cases.find(
+          (item) =>
+            item.id === caseId && (!activeClient || item.client_id === activeClient.id),
+        ) || cases.find((item) => item.client_id === activeClient?.id);
   const definition = REPORT_TYPES.find((item) => item.id === type);
 
   const report = useMemo(
