@@ -21,6 +21,13 @@ export function buildReport({
   ]
     .filter(Boolean)
     .join(" · ");
+  const selectedScopeSubtitle = [
+    activeClient ? capitalizeInitial(activeClient.name) : "All clients",
+    caseId && activeCase ? `${activeCase.case_id} · ${activeCase.service_type}` : null,
+    `prepared ${fmtDate(new Date().toISOString())}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   if (type === "accepted-extraction") {
     if (
@@ -239,15 +246,22 @@ export function buildReport({
   }
 
   if (type === "task-assignment") {
+    const relevantTasks = tasks.filter(
+      (task) =>
+        (!activeClient || task.client_id === activeClient.id) &&
+        (!caseId || task.case_id === caseId),
+    );
     return {
       title: "Task overview",
-      subtitle,
+      subtitle: selectedScopeSubtitle,
       sections: [
         {
-          heading: "Tasks",
+          heading: activeClient
+            ? `Tasks for ${capitalizeInitial(activeClient.name)}`
+            : "Tasks across the practice",
           table: {
             headers: ["Task", "Client", "Priority", "Due", "Status"],
-            rows: tasks.map((task) => [
+            rows: relevantTasks.map((task) => [
               task.title,
               capitalizeInitial(task.client_name) || "-",
               task.priority,
@@ -306,15 +320,24 @@ export function buildReport({
   }
 
   if (type === "wealth-worksheet") {
-    const record = reconciliations.find((item) => item.client_id === activeClient?.id) || reconciliations[0];
+    const record = reconciliations.find(
+      (item) =>
+        item.client_id === activeClient?.id &&
+        (!caseId || item.case_id === caseId),
+    );
     if (!record) {
       return {
         title: "Wealth reconciliation worksheet",
-        subtitle,
+        subtitle: selectedScopeSubtitle,
         sections: [
           {
-            heading: "No worksheet saved",
-            lines: [["Status", "Create a worksheet in the wealth reconciliation module"]],
+            heading: "No worksheet for this selection",
+            lines: [
+              [
+                "Status",
+                "No saved wealth reconciliation worksheet matches the selected client and case.",
+              ],
+            ],
           },
         ],
       };
@@ -358,15 +381,22 @@ export function buildReport({
   }
 
   if (type === "notice-summary") {
+    const relevantNotices = notices.filter(
+      (notice) =>
+        (!activeClient || notice.client_id === activeClient.id) &&
+        (!caseId || notice.case_id === caseId),
+    );
     return {
       title: "FBR notice summary",
-      subtitle,
+      subtitle: selectedScopeSubtitle,
       sections: [
         {
-          heading: "Open and closed notices",
+          heading: activeClient
+            ? `Notices for ${capitalizeInitial(activeClient.name)}`
+            : "Open and closed notices across the practice",
           table: {
             headers: ["Client", "Notice", "Reference", "Tax year", "Due", "Status"],
-            rows: notices.map((notice) => [
+            rows: relevantNotices.map((notice) => [
               capitalizeInitial(notice.client_name),
               notice.notice_type,
               notice.reference || "-",
