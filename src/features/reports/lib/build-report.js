@@ -4,6 +4,7 @@ export function buildReport({
   type,
   activeClient,
   activeCase,
+  caseId,
   cases,
   tasks,
   requests,
@@ -201,7 +202,12 @@ export function buildReport({
   }
 
   if (type === "pending-documents") {
-    const rows = requests.flatMap((request) =>
+    const relevantRequests = requests.filter(
+      (request) =>
+        (!activeClient || request.client_id === activeClient.id) &&
+        (!caseId || request.case_id === caseId),
+    );
+    const rows = relevantRequests.flatMap((request) =>
       (request.items || [])
         .filter((item) => item.status !== "Received")
         .map((item) => [
@@ -214,10 +220,18 @@ export function buildReport({
     );
     return {
       title: "Pending documents report",
-      subtitle,
+      subtitle: [
+        activeClient ? capitalizeInitial(activeClient.name) : "All clients",
+        caseId && activeCase ? `${activeCase.case_id} · ${activeCase.service_type}` : null,
+        `prepared ${fmtDate(new Date().toISOString())}`,
+      ]
+        .filter(Boolean)
+        .join(" · "),
       sections: [
         {
-          heading: "Outstanding items across the practice",
+          heading: activeClient
+            ? `Outstanding items for ${capitalizeInitial(activeClient.name)}`
+            : "Outstanding items across the practice",
           table: { headers: ["Client", "Case", "Item", "Status", "Reply due"], rows },
         },
       ],
